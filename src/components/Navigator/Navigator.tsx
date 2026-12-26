@@ -4,6 +4,8 @@ import { MdConstruction, MdOutlineKeyboardArrowUp, MdOutlineKeyboardArrowDown, M
 import { NavigatorButton, NavigatorButtonSize } from './Button/NavigatorButton';
 import { NavigatorSlot, NavigatorSlotType } from './Slot/NavigatorSlot';
 
+import { appPath } from '../../common/appPath';
+
 import './Navigator.css'
 
 interface Props {
@@ -61,7 +63,8 @@ export class Navigator extends Component<Props, State> {
         this.extendButton.current?.switch();
     }
 
-    navigateTo(path: string) {
+    navigateTo(page: string) {
+        const path = appPath(page);
         const location = this.context;
         if (path !== location.path) {
             this.removeChildren();
@@ -77,10 +80,10 @@ export class Navigator extends Component<Props, State> {
                     <NavigatorSlot size={NavigatorButtonSize.SMALL} type={NavigatorSlotType.MAIN} ref={this.mainRef} >
                         <NavigatorButton ref={this.collapseButton} hidden={!this.state.extended} size={NavigatorButtonSize.SMALL} onClick={() => this.arrowClicked()}><MdOutlineKeyboardArrowDown/></NavigatorButton>
                         <NavigatorButton ref={this.extendButton} hidden={this.state.extended} size={NavigatorButtonSize.SMALL} onClick={() => this.arrowClicked()}><MdOutlineKeyboardArrowUp/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('/ft/ruins')}><MdCastle/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('/ft/under-construction')}><MdConstruction/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('/ft/links')}><MdPublic/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('/ft/background')}><MdImage/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('ruins')}><MdCastle/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('under-construction')}><MdConstruction/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('links')}><MdPublic/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('background')}><MdImage/></NavigatorButton>
                         <NavigatorButton size={NavigatorButtonSize.SMALL}>bk</NavigatorButton>
                     </NavigatorSlot>
                 </div>      
@@ -90,10 +93,10 @@ export class Navigator extends Component<Props, State> {
                 <div class={"navigator navigator-large"}>
                     <NavigatorSlot size={NavigatorButtonSize.LARGE} type={NavigatorSlotType.MAIN} ref={this.mainRef} >
                         <NavigatorButton size={NavigatorButtonSize.LARGE}>bk</NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('/ft/background')}><MdImage/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('/ft/links')}><MdPublic/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('/ft/under-construction')}><MdConstruction/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('/ft/ruins')}><MdCastle/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('background')}><MdImage/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('links')}><MdPublic/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('under-construction')}><MdConstruction/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('ruins')}><MdCastle/></NavigatorButton>
                     </NavigatorSlot>
                     <NavigatorSlot size={NavigatorButtonSize.LARGE} type={NavigatorSlotType.EXTRA} ref={this.extraRef} />
                 </div>

@@ -6,6 +6,8 @@ import { Navigator, NavigatorSize } from './components/Navigator/Navigator';
 import { Ruins } from './components/Ruins/Ruins';
 import { Background } from './components/Background/Background';
 
+import { appPath } from './common/appPath';
+
 import './app.css'
 import { NavigatorContext } from './components/Navigator/Context/NavigatorContext';
 import { Component, createRef } from 'preact';
@@ -38,11 +40,11 @@ export class App extends Component<Props, State> {
 					<NavigatorContext.Provider value={{small: smallRef, large: largeRef}}>
 						<ErrorBoundary>
 						<Router>
-							<Route path='/ft/' component={Home} message={this.state.background.message}/>
-							<Route path='/ft/ruins' component={Ruins} />
-							<Route path='/ft/under-construction' component={UnderConstruction} />
-							<Route path='/ft/links' component={Links} />
-							<Route path='/ft/background' component={BackgroundSwitcher} switchBackground={(nextHoliday) => this.setState({background: nextHoliday})} />
+							<Route path={appPath()} component={Home} message={this.state.background.message}/>
+							<Route path={appPath('ruins')} component={Ruins} />
+							<Route path={appPath('under-construction')} component={UnderConstruction} />
+							<Route path={appPath('links')} component={Links} />
+							<Route path={appPath('background')} component={BackgroundSwitcher} switchBackground={(nextHoliday) => this.setState({background: nextHoliday})} />
 						</Router>
 						</ErrorBoundary>
 					</NavigatorContext.Provider>

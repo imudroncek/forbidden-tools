@@ -5,6 +5,8 @@ import packageJson from './package.json';
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // Resolve built files relative to the directory where the app is deployed.
+  base: './',
   define: {
     // Injects the version as a global variable.
     // JSON.stringify is required so it outputs as a string literal: '"1.0.0"'
@@ -13,7 +15,6 @@ export default defineConfig({
   plugins: [preact(), VitePWA({
     registerType: 'autoUpdate',
     injectRegister: false,
-    base: '/ft/',
 
     pwaAssets: {
       disabled: false,
@@ -27,8 +28,8 @@ export default defineConfig({
       theme_color: '#1C6A73',
       background_color: '#1C6A73',
       //background_color: '#A9D1C1',
-      start_url: '/ft/',
-      scope: '/ft/',
+      start_url: './',
+      scope: './',
     },
 
     workbox: {
