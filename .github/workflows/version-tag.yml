@@ -1,0 +1,59 @@
+name: Version tag
+
+# A merged pull request pushes its resulting commit to master.
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # Required to push a Git tag using GitHub's temporary token.
+
+    steps:
+      - name: Check out the merged commit and existing tags
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Create and verify version tag
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Check the package version and both root versions in the lockfile.
+          VERSION=$(node - <<'NODE'
+          const { version } = require('./package.json');
+          const lock = require('./package-lock.json');
+          if (!/^\d+\.\d+\.\d+$/.test(version) ||
+              lock.version !== version || lock.packages[''].version !== version) {
+            console.error('Package and lockfile must have the same valid version.');
+            process.exit(1);
+          }
+          console.log(version);
+          NODE
+          )
+          TAG="v$VERSION"
+
+          # Never move an existing tag. A retry of the same commit is safe.
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            if [ "$(git rev-list -n 1 "refs/tags/$TAG")" != "$GITHUB_SHA" ]; then
+              echo "Tag $TAG already belongs to a different commit."
+              exit 1
+            fi
+          else
+            git tag "$TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
+
+          # Verify the remote tag, including the target of an annotated tag.
+          REMOTE_TAG=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          if ! grep -q "^${GITHUB_SHA}[[:space:]]" <<< "$REMOTE_TAG"; then
+            echo "Remote tag $TAG does not point to $GITHUB_SHA."
+            exit 1
+          fi
+          echo "Verified $TAG on $GITHUB_SHA."
