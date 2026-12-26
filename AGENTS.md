@@ -1,0 +1,17 @@
+# Forbidden Tools — development instructions
+
+## Development and verification
+
+- Use GitHub as the source of truth. Keep changes focused and preserve the existing Vite, TypeScript, Preact class-component and PWA workflow.
+- `npm ci` — install from the checked-in lockfile. `npm run build` — run TypeScript type checking and build `dist/` including PWA assets. Required for application code changes when dependencies are available.
+- Report actual build/test results and any environment blockers. Do not claim checks that weren't run.
+- Keep commits scoped to the task. Avoid committing generated `dist/`, `node_modules/`, secrets or incidental workspace files.
+- For every completed project change, create a scoped feature branch or use the existing branch for that task, commit and push the changes, and open or update a pull request against `master` before reporting completion. Always include the pull request link and verification results. Do not merge or deploy without the owner's approval.
+
+## Versioning and GitHub tags
+
+- Use semantic versioning (`MAJOR.MINOR.PATCH`). Every pull request must include the appropriate version bump before it is merged, including documentation-only and project-rule-only changes. Bump MINOR for new features, UI changes or other user-visible improvements (for example, `1.3.3` to `1.4.0`); bump PATCH for bug fixes, documentation, project rules and other maintenance-only changes (for example, `1.3.3` to `1.3.4`). Reset lower numbers when incrementing a higher number. Change MAJOR only with the owner's explicit approval.
+- Keep the version in `package.json` and `package-lock.json` synchronized, including the root package entry in the lockfile. Use `npm version minor --no-git-tag-version` or `npm version patch --no-git-tag-version` as appropriate. Do not tag an unmerged feature branch.
+- Check the intended version against the current default branch before opening or updating a pull request. Run the required build for application code changes and include the version bump in that pull request.
+- After merging a version-changing pull request into `master`, `.github/workflows/version-tag.yml` automatically creates and pushes a GitHub version tag named `vMAJOR.MINOR.PATCH` (for example, `v1.4.0`) pointing at the exact merged commit. Verify that the workflow succeeded and the tag matches the package version and is visible on GitHub. Never overwrite an existing version tag; report a conflict to the owner.
+- Include the new version and GitHub tag link in the completion report. Tagging does not authorize deployment.
