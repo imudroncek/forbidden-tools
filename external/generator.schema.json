@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Forbidden Tools generator",
+  "description": "Version 1 of the generic random table data format.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "tables"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional schema location for editors."
+    },
+    "schemaVersion": {
+      "const": 1,
+      "description": "Version of the data format, independent of the app version."
+    },
+    "id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Display name of the generator."
+    },
+    "tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/table"
+      },
+      "description": "Tables in execution order. MAIN tables run automatically; other tables run only when referenced."
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$(?![\\s\\S])",
+      "description": "Stable lowercase identifier with hyphens between words."
+    },
+    "diceExpression": {
+      "type": "string",
+      "pattern": "^(?:D66|(?:[1-9][0-9]*)?D(?!66(?:[+-]|$))(?:[2-9]|[1-9][0-9]+))(?:[+-][0-9]+)?$(?![\\s\\S])",
+      "description": "D6, D3, 2D6, D66, D6-1 or 2D6+3. Ordinary dice are summed; D66 uses tens and units. One optional integer modifier is applied to the result."
+    },
+    "count": {
+      "description": "Number of independent evaluations of the referenced table. A dice expression is evaluated once per reference invocation; its result must never be negative.",
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "$ref": "#/$defs/diceExpression"
+        }
+      ]
+    },
+    "additionalRoll": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tableId",
+        "count"
+      ],
+      "properties": {
+        "tableId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "count": {
+          "$ref": "#/$defs/count"
+        },
+        "showDescription": {
+          "type": "boolean",
+          "description": "For inline results, prefix text with the referenced table's description, when present. If omitted, inherit the parent's setting (false at the root)."
+        }
+      }
+    },
+    "additionalRolls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/additionalRoll"
+      },
+      "description": "References evaluated in array order."
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "integer"
+        },
+        "to": {
+          "type": "integer"
+        }
+      },
+      "description": "Inclusive roll range. Both bounds must be reachable and from must not exceed to."
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roll"
+      ],
+      "properties": {
+        "roll": {
+          "$ref": "#/$defs/range"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Text included before any additional rolls."
+        },
+        "additionalRolls": {
+          "$ref": "#/$defs/additionalRolls"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "required": [
+            "additionalRolls"
+          ]
+        }
+      ]
+    },
+    "table": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/mainTable"
+        },
+        {
+          "$ref": "#/$defs/subTable"
+        },
+        {
+          "$ref": "#/$defs/groupTable"
+        }
+      ]
+    },
+    "mainTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "description",
+        "dice",
+        "entries"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "type": {
+          "const": "MAIN"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Result section title."
+        },
+        "dice": {
+          "$ref": "#/$defs/diceExpression"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      }
+    },
+    "subTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "dice",
+        "entries"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "type": {
+          "const": "SUB"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Optional label for results."
+        },
+        "dice": {
+          "$ref": "#/$defs/diceExpression"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      }
+    },
+    "groupTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "description",
+        "additionalRolls"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "type": {
+          "const": "GROUP"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Separate section title. {index} is replaced with the one-based group instance number within the invoking reference."
+        },
+        "additionalRolls": {
+          "$ref": "#/$defs/additionalRolls"
+        }
+      }
+    }
+  }
+}
