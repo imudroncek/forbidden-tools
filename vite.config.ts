@@ -16,10 +16,7 @@ export default defineConfig({
     registerType: 'autoUpdate',
     injectRegister: false,
 
-    pwaAssets: {
-      disabled: false,
-      config: true,
-    },
+    includeAssets: ['icon.svg'],
 
     manifest: {
       name: 'Forbidden Tools',
@@ -27,7 +24,16 @@ export default defineConfig({
       description: 'GM tools for Forbidden Lands TRPG',
       theme_color: '#1C6A73',
       background_color: '#1C6A73',
-      //background_color: '#A9D1C1',
+      display: 'standalone',
+      icons: [
+        { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        { src: 'icon-48.png', sizes: '48x48', type: 'image/png' },
+        { src: 'icon-72.png', sizes: '72x72', type: 'image/png' },
+        { src: 'icon-144.png', sizes: '144x144', type: 'image/png' },
+        { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: 'icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
       start_url: './',
       scope: './',
     },
