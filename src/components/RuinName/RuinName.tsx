@@ -36,7 +36,7 @@ export class RuinName extends Component<Props, State> {
     render() {
         return <>
             <div class="ruin-name">
-                <h2>{this.props.name}</h2>
+                <h2 title={this.props.name}>{this.props.name}</h2>
                 <button class="icon-button" type="button" title="Rename ruin" aria-label="Rename ruin"
                     disabled={this.props.disabled} onClick={() => this.setState({editing: true, draft: this.props.name, error: ''})}><GiQuillInk /></button>
             </div>

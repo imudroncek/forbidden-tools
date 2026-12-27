@@ -7,7 +7,10 @@
 }
 .saved-ruin-list-page { text-align: left; }
 .saved-ruin-list-actions { display: flex; gap: 12px; margin-top: 16px; }
-.saved-ruin-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 10px; }
+.saved-ruin-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (orientation: landscape) {
+    .saved-ruin-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .saved-ruin-card { display: flex; align-items: center; gap: 12px; text-align: left; min-width: 0; }
 .saved-ruin-card span { min-width: 0; overflow-wrap: anywhere; }
 .saved-ruin-card small { display: block; margin-top: 4px; }
