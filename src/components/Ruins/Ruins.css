@@ -5,29 +5,10 @@
     align-content: center;
 }
 
-.text {
+.ruin-generation-error {
     color: white;
-    width: fit-content;
-    justify-self: center;
-}
-
-.text h1 {
-    font-size: 6em;
-    margin: 0px 0px 0px 0px;
-}
-
-.text p {
-    margin: 0px 0px 0px 0px;
-    line-height: 2em;
-    font-size: 1.5em;
+    padding: 16px var(--page-gutter);
     text-align: center;
-}
-
-.generate-button {
-    color: white;
-    background: transparent;
-    font-size: 1.5em;
-    padding: 8px 12px;
 }
 
 .scrollable {
