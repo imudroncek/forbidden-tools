@@ -41,10 +41,13 @@
 
 .scrollable {
     height: 100vh;
-    padding: 0px 55px 0px 55px;
+    width: 100%;
+    max-width: 616px;
+    box-sizing: border-box;
+    padding-inline: var(--page-gutter);
     overflow: scroll;
     place-self: center;
-    scrollbar-width: 0px;
+    scrollbar-width: none;
     -ms-overflow-style: none;
 }
 
@@ -57,11 +60,19 @@
     border-style: solid;
     border-radius: 5px;
     margin-bottom: 5px;
-    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
 }
 
 .result h3 {
     color: white;
+    margin: 12px 8px;
+}
+
+.ruin-result-details {
+    background: white;
+    flex: 1;
 }
 
 .result p {
@@ -74,12 +85,6 @@
 .large-spacer {
     width: 100%;
     height: 55px;
-}
-
-.small-spacer {
-    width: 100%;
-    height: 16px;
-    background-color: white;
 }
 
 .toolbar {
@@ -116,6 +121,7 @@
         gap: 16px;
         box-sizing: border-box;
         width: 100%;
+        max-width: none;
         height: 100%;
         padding: 60px 16px 16px;
         overflow: hidden;
@@ -160,7 +166,7 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
         align-content: start;
-        align-items: start;
+        align-items: stretch;
         gap: 8px;
     }
 
@@ -179,12 +185,12 @@
 }
 .ruin-action-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .ruin-actions p { margin: 0; }
-.ruin-result-heading { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.ruin-reroll { background: transparent; color: white; border: 1px solid white; border-radius: 4px; padding: 5px; display: inline-flex; cursor: pointer; }
+/* The footer aligns the action even when adjacent cards have different content lengths. */
+.ruin-result-footer { display: flex; justify-content: flex-end; background: white; padding: 4px 8px; }
+.ruin-reroll { background: transparent; color: #282828; border: 1px solid #282828; border-radius: 4px; min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; font-size: 1.2em; cursor: pointer; }
 .ruin-reroll:disabled { opacity: .5; cursor: default; }
 @media (orientation: landscape) and (min-width: 640px) {
     .ruins .scrollable:not([hidden]) { grid-template-rows: auto minmax(0, 1fr); }
     .ruin-actions { grid-column: 1 / -1; margin: 0; display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; }
     .ruin-actions input { max-width: 220px; }
-    .ruin-actions textarea { flex-basis: 100%; max-height: 100px; }
 }

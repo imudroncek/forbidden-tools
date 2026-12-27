@@ -3,6 +3,7 @@ import { Component, JSX } from 'preact';
 
 interface Props {
     hidden?: boolean;
+    disabled?: boolean;
     label?: string;
     size: NavigatorButtonSize;
     onClick?: () => void;
@@ -35,7 +36,7 @@ export class NavigatorButton extends Component<Props, State> {
 
     render() {
         return (
-            <button title={this.props.label} aria-label={this.props.label} hidden={this.state.hidden} class={`navigator-button ${this.props.size}`} onClick={this.props.onClick}>{this.props.children}</button>
+            <button title={this.props.label} aria-label={this.props.label} hidden={this.state.hidden} disabled={this.props.disabled} class={`navigator-button ${this.props.size}`} onClick={this.props.onClick}>{this.props.children}</button>
         )
     }
 }

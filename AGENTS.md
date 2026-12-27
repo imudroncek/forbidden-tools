@@ -8,6 +8,11 @@
 - Keep commits scoped to the task. Avoid committing generated `dist/`, `node_modules/`, secrets or incidental workspace files.
 - For every completed project change, create a scoped feature branch or use the existing branch for that task, commit and push the changes, and open or update a pull request against `master` before reporting completion. Always include the pull request link and verification results. Do not merge or deploy without the owner's approval.
 
+## Interface design
+
+- Use equal left and right content margins in portrait layouts. Avoid standalone page titles on tool pages; section labels and the home screen branding are not page titles.
+- Put page- or selection-specific navigation and commands in the existing contextual navigator slots for both sizes. Register them only while relevant, clear them when leaving the page or selection, and provide accessible button labels. Keep field-specific controls next to their fields and result-specific controls in their cards.
+
 ## Versioning and GitHub tags
 
 - Use semantic versioning (`MAJOR.MINOR.PATCH`). Every pull request must include the appropriate version bump before it is merged, including documentation-only and project-rule-only changes. Bump MINOR for new features, UI changes or other user-visible improvements (for example, `1.3.3` to `1.4.0`); bump PATCH for bug fixes, documentation, project rules and other maintenance-only changes (for example, `1.3.3` to `1.3.4`). Reset lower numbers when incrementing a higher number. Change MAJOR only with the owner's explicit approval.
