@@ -40,6 +40,7 @@ type RuinsSection = {
 }
 
 type RuinsResult = {
+    kind: "property" | "building";
     title: string;
     detail: string[];
 }
@@ -142,6 +143,7 @@ export class Ruins extends Component<Props, State> {
         this.state.ruins.forEach((section: RuinsSection) => {
             if (section.type === ROLL_TYPE.MAIN) {
                 let result: RuinsResult = {
+                    kind: "property",
                     title: section.description === null ? "" : section.description,
                     detail: []
                 }
@@ -179,6 +181,7 @@ export class Ruins extends Component<Props, State> {
             const numberOfBuildings = this.getNumberOfBuildings(data.additionalRoll.number);
             for (let i = 0; i < numberOfBuildings; i++) {
                 let result: RuinsResult = {
+                    kind: "building",
                     title: `Building ${i + 1}`,
                     detail: []
                 }
@@ -257,16 +260,15 @@ export class Ruins extends Component<Props, State> {
         return out;
     }
 
-    private getResults(): JSX.Element[] {
-        let out: JSX.Element[] = [];
-        for (let i = 0; i < this.state.result.length; i++) {
-            out.push(
-                    <div class={"result"}>
-                        {this.getDetail(this.state.result[i])}
-                    </div>
-            );
-        }
-        return out;
+    /** Displays results of one kind without changing how they are generated. */
+    private getResults(kind: RuinsResult["kind"]): JSX.Element[] {
+        return this.state.result
+            .filter(result => result.kind === kind)
+            .map((result, index) => (
+                <div class="result" key={index}>
+                    {this.getDetail(result)}
+                </div>
+            ));
     }
 
     render() {
@@ -278,9 +280,20 @@ export class Ruins extends Component<Props, State> {
                     <button class={"generate-button bellefair-regular"} onClick={() => this.generateRuin()}>Generate Ruin</button>
                 </div>
                 <div hidden={this.state.result.length === 0 || this.state.overlay} class={"scrollable"}>
-                    <div class={"large-spacer"} />
-                    {this.getResults()}
-                    <div class={"large-spacer"} />
+                    <div class="large-spacer" />
+                    <section class="ruins-pane ruins-properties" aria-label="Ruin properties">
+                        <h2 class="ruins-pane-title">Ruin properties</h2>
+                        <div class="ruins-pane-cards">
+                            {this.getResults("property")}
+                        </div>
+                    </section>
+                    <section class="ruins-pane ruins-buildings" aria-label="Buildings">
+                        <h2 class="ruins-pane-title">Buildings</h2>
+                        <div class="ruins-pane-cards">
+                            {this.getResults("building")}
+                        </div>
+                    </section>
+                    <div class="large-spacer" />
                 </div>
             </div>
         );
