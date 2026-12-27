@@ -1,6 +1,6 @@
 import { LocationProvider, ErrorBoundary, Router, Route } from 'preact-iso';
 import { Home } from './components/Home/Home'; 
-import { UnderConstruction } from './components/UnderConstruction/UnderConstruction';
+import { SavedRuins } from './components/SavedRuins/SavedRuins';
 import { Links } from './components/Links/Links';
 import { Navigator, NavigatorSize } from './components/Navigator/Navigator';
 import { Ruins } from './components/Ruins/Ruins';
@@ -42,7 +42,8 @@ export class App extends Component<Props, State> {
 						<Router>
 							<Route path={appPath()} component={Home} message={this.state.background.message}/>
 							<Route path={appPath('ruins')} component={Ruins} />
-							<Route path={appPath('under-construction')} component={UnderConstruction} />
+							<Route path={appPath('saved-ruins')} component={SavedRuins} />
+                            <Route path={appPath('under-construction')} component={SavedRuins} />
 							<Route path={appPath('links')} component={Links} />
 							<Route path={appPath('background')} component={BackgroundSwitcher} switchBackground={(nextHoliday) => this.setState({background: nextHoliday})} />
 						</Router>
