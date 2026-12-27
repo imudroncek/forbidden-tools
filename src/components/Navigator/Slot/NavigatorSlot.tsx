@@ -32,22 +32,21 @@ export class NavigatorSlot extends Component<Props, State> {
         }
     } 
 
+    /** Replace a contextual action set atomically, including when switching selections. */
+    setChildren(children: VNode<NavigatorButton>[]) {
+        if (this.props.type === NavigatorSlotType.EXTRA) {
+            this.setState({children});
+        }
+    }
+
     addChild(child: VNode<NavigatorButton>) {
         if (this.props.type === NavigatorSlotType.EXTRA) {
-            const newChildren = this.state.children;
-            newChildren.push(child);
-            this.setState({
-                children: newChildren
-            });
+            this.setState(state => ({children: [...state.children, child]}));
         }
     }
 
     removeChildren() {
-        if (this.props.type === NavigatorSlotType.EXTRA) {
-           this.setState({
-                children: []
-            });
-        }
+        this.setChildren([]);
     }
 
     render() {

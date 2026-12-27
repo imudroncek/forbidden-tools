@@ -1,7 +1,8 @@
 import { Component } from 'preact';
-import { LocationProvider } from 'preact-iso';
-import { MdCastle, MdImage } from 'react-icons/md';
-import { appPath } from '../../common/appPath';
+import { MdArrowBack, MdCastle, MdEdit, MdImage } from 'react-icons/md';
+import { NavigatorContext } from '../Navigator/Context/NavigatorContext';
+import { Navigator } from '../Navigator/Navigator';
+import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
 import { SavedRuin, queueRuinForEditing } from '../../common/ruinModel';
 import { listRuins, saveRuin, deleteRuin, validateImage, exportRuins, importRuins } from '../../common/ruinStorage';
 import { createRuinPrompt, copyRuinPrompt } from '../../common/ruinPrompt';
@@ -35,11 +36,47 @@ interface State {
 }
 
 export class SavedRuins extends Component<{}, State> {
-    static contextType = LocationProvider.ctx;
+    static contextType = NavigatorContext;
     state: State = {ruins: [], name: '', loading: true, busy: false, status: '', showPrompt: false};
 
     async componentDidMount() {
         await this.refresh();
+    }
+
+    componentDidUpdate(_previousProps: Readonly<{}>, previousState: Readonly<State>) {
+        if (previousState.selected !== this.state.selected || previousState.busy !== this.state.busy) {
+            this.updateContextualActions();
+        }
+    }
+
+    componentWillUnmount() {
+        this.clearContextualActions();
+    }
+
+    private clearContextualActions() {
+        this.context.small?.current?.removeChildren();
+        this.context.large?.current?.removeChildren();
+    }
+
+    /** Detail-only navigation belongs in the shared navigator, in both layouts. */
+    private updateContextualActions() {
+        if (!this.state.selected) {
+            this.clearContextualActions();
+            return;
+        }
+        const back = () => this.setState({selected: undefined, status: '', showPrompt: false});
+        const edit = () => {
+            const ruin = this.state.ruins.find(item => item.id === this.state.selected);
+            if (ruin) this.load(ruin);
+        };
+        const addActions = (navigator: Navigator | undefined, size: NavigatorButtonSize) => {
+            navigator?.setChildren([
+                <NavigatorButton size={size} label="Back to saved ruins" disabled={this.state.busy} onClick={back}><MdArrowBack /></NavigatorButton>,
+                <NavigatorButton size={size} label="Load into generator" disabled={this.state.busy} onClick={edit}><MdEdit /></NavigatorButton>
+            ]);
+        };
+        addActions(this.context.small?.current, NavigatorButtonSize.SMALL);
+        addActions(this.context.large?.current, NavigatorButtonSize.LARGE);
     }
 
     private async refresh() {
@@ -80,7 +117,7 @@ export class SavedRuins extends Component<{}, State> {
 
     private load(ruin: SavedRuin) {
         queueRuinForEditing(ruin);
-        this.context.route(appPath('ruins'));
+        this.context.large?.current?.navigateTo('ruins');
     }
 
     private async copy(ruin: SavedRuin) {
@@ -94,7 +131,6 @@ export class SavedRuins extends Component<{}, State> {
 
     private renderDetail(ruin: SavedRuin) {
         return <section class="saved-ruin-detail">
-            <button disabled={this.state.busy} onClick={() => this.setState({selected: undefined, status: ''})}>Back to saved ruins</button>
             <div class="saved-ruin-illustration"><RuinImage image={ruin.illustration} name={ruin.name} /></div>
             <label class="saved-ruin-upload">
                 {ruin.illustration ? 'Replace illustration' : 'Upload illustration'}
@@ -113,7 +149,6 @@ export class SavedRuins extends Component<{}, State> {
             <input id="saved-ruin-name" maxLength={120} value={this.state.name} onInput={event => this.setState({name: event.currentTarget.value})} />
             <div class="saved-ruin-buttons">
                 <button disabled={this.state.busy || !this.state.name.trim()} onClick={() => this.update(ruin, {name: this.state.name.trim()}, 'Name saved.')}>Rename</button>
-                <button disabled={this.state.busy} onClick={() => this.load(ruin)}>Load into generator</button>
                 <button onClick={() => this.copy(ruin)}>Copy image prompt</button>
                 <button onClick={() => this.setState({showPrompt: !this.state.showPrompt})}>{this.state.showPrompt ? 'Hide prompt' : 'View prompt'}</button>
                 <button disabled={this.state.busy} onClick={() => this.run(() => exportRuins([ruin]), 'Backup exported.')}>Export ruin</button>
@@ -136,13 +171,10 @@ export class SavedRuins extends Component<{}, State> {
     render() {
         const selected = this.state.ruins.find(ruin => ruin.id === this.state.selected);
         return <div class="saved-ruins background-blur bellefair-regular">
-            <main>
-                <h1>Saved ruins</h1>
+            <main aria-label="Saved ruins">
                 {this.state.status && <p role="status" class="saved-ruin-status">{this.state.status}</p>}
                 {selected ? this.renderDetail(selected) : <>
                     <div class="saved-ruin-buttons">
-                        <button disabled={this.state.busy || this.state.loading || !this.state.ruins.length}
-                            onClick={() => this.run(() => exportRuins(this.state.ruins), 'Backup exported.')}>Export all</button>
                         <label class="saved-ruin-upload">Import backup
                             <input type="file" accept=".json,application/json" disabled={this.state.busy}
                                 onChange={event => {

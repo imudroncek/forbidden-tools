@@ -49,6 +49,10 @@ export class Navigator extends Component<Props, State> {
         this.extraRef.current?.addChild(child);
     }
 
+    setChildren(children: VNode<NavigatorButton>[]) {
+        this.extraRef.current?.setChildren(children);
+    }
+
     removeChildren() {
         this.extraRef.current?.removeChildren();
     }

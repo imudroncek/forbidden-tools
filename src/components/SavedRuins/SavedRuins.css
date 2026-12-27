@@ -5,11 +5,10 @@
     box-sizing: border-box;
     background-color: hsla(0, 0%, 16%, .533);
     color: white;
-    padding: 60px 55px 80px;
+    padding: 60px var(--page-gutter) 80px;
     text-align: left;
 }
 .saved-ruins main { max-width: 1000px; margin: auto; }
-.saved-ruins h1 { font-size: 2em; margin: 0 0 16px; }
 .saved-ruin-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
 .saved-ruins button, .saved-ruin-upload, .ruin-actions button {
     background: white; color: #282828; border: 0; border-radius: 5px;
@@ -30,7 +29,7 @@
 .saved-ruin-illustration { background: #e7e2d5; color: #282828; border-radius: 5px; display: grid; place-items: center; min-height: 100px; overflow: hidden; }
 .saved-ruin-illustration img { width: 100%; max-height: 60vh; object-fit: contain; }
 .saved-ruin-illustration svg { font-size: 42px; }
-.saved-ruin-detail > input, .saved-ruin-detail textarea, .ruin-actions input, .ruin-actions textarea {
+.saved-ruin-detail > input, .saved-ruin-detail textarea, .ruin-actions input {
     font: inherit; color: #282828; background: white; border: 1px solid #aaa; border-radius: 5px; padding: 8px; box-sizing: border-box; width: 100%;
 }
 .saved-ruin-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; align-items: start; }
@@ -38,4 +37,4 @@
 .saved-ruin-results h3 { margin: 10px; }
 .saved-ruin-results p { margin: 0; padding: 8px 10px; background: white; color: #282828; overflow-wrap: anywhere; }
 .saved-ruin-status { padding: 8px; border: 1px solid white; border-radius: 5px; }
-@media (max-width: 500px) { .saved-ruins { padding: 16px 55px 70px 16px; } }
+@media (max-width: 500px) { .saved-ruins { padding: 16px var(--page-gutter) 70px; } }

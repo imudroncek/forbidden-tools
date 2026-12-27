@@ -9,7 +9,6 @@ import { Navigator } from '../Navigator/Navigator';
 import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
 import { RuinResult, copyResults, takeRuinForEditing } from '../../common/ruinModel';
 import { getRuin, newRuin, saveRuin } from '../../common/ruinStorage';
-import { createRuinPrompt, copyRuinPrompt } from '../../common/ruinPrompt';
 
 const DICE_TYPE = {
     D66: "D66",
@@ -54,7 +53,6 @@ interface State {
     savedId?: string;
     status: string;
     busy: boolean;
-    showPrompt: boolean;
 }
 
 export class Ruins extends Component<Props, State> {
@@ -64,7 +62,7 @@ export class Ruins extends Component<Props, State> {
             overlay: false,
             ruins: bundledRuins,
             fetching: false,
-            result: [], name: "", status: "", busy: false, showPrompt: false
+            result: [], name: "", status: "", busy: false
         }
     }
 
@@ -100,7 +98,7 @@ export class Ruins extends Component<Props, State> {
     }
 
     discardRuin() {
-        this.setState({result: [], name: "", savedId: undefined, showPrompt: false, status: ""});
+        this.setState({result: [], name: "", savedId: undefined, status: ""});
         this.removeExtraButtons();
     }
 
@@ -112,13 +110,16 @@ export class Ruins extends Component<Props, State> {
     }
 
     addExtraButtons() {
-        this.removeExtraButtons();
         const smallNavigator: Navigator = this.context.small.current;
         const largeNavigator: Navigator = this.context.large.current;
-        smallNavigator?.addChild(<NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.discardRuin()}><MdClear/></NavigatorButton>);
-        smallNavigator?.addChild(<NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.reGenerateRuin()}><MdReplay/></NavigatorButton>);
-        largeNavigator?.addChild(<NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.reGenerateRuin()}><MdReplay/></NavigatorButton>);
-        largeNavigator?.addChild(<NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.discardRuin()}><MdClear/></NavigatorButton>);
+        smallNavigator?.setChildren([
+            <NavigatorButton size={NavigatorButtonSize.SMALL} label="Discard ruin" onClick={() => this.discardRuin()}><MdClear/></NavigatorButton>,
+            <NavigatorButton size={NavigatorButtonSize.SMALL} label="Regenerate ruin" onClick={() => this.reGenerateRuin()}><MdReplay/></NavigatorButton>
+        ]);
+        largeNavigator?.setChildren([
+            <NavigatorButton size={NavigatorButtonSize.LARGE} label="Regenerate ruin" onClick={() => this.reGenerateRuin()}><MdReplay/></NavigatorButton>,
+            <NavigatorButton size={NavigatorButtonSize.LARGE} label="Discard ruin" onClick={() => this.discardRuin()}><MdClear/></NavigatorButton>
+        ]);
     }
 
     async reGenerateRuin() {
@@ -226,15 +227,6 @@ export class Ruins extends Component<Props, State> {
         }
     }
 
-    private async copyPrompt() {
-        try {
-            await copyRuinPrompt(this.state.result);
-            this.setState({status: "Image prompt copied."});
-        } catch {
-            this.setState({showPrompt: true, status: "Select and copy the prompt below."});
-        }
-    }
-
     private getNumberOfBuildings(number: number) {
         return this.roll(number, DICE_TYPE.D6);
     }
@@ -290,18 +282,18 @@ export class Ruins extends Component<Props, State> {
         return Math.floor(Math.random() * 6) + 1;
     }
 
+    /** Keep the reroll action at the bottom right, independently of the title length. */
     private getDetail(result: RuinResult) {
-        let out = [<h3 class="ruin-result-heading">{result.title}
-            <button type="button" class="ruin-reroll" title="Reroll this result" aria-label={`Reroll ${result.title}`}
-                disabled={this.state.busy || !this.state.ruins.length} onClick={() => this.reroll(result)}><MdRefresh /></button>
-        </h3>];
-        result?.detail.forEach(detail => {
-            out.push(
-                <p>{detail}</p>
-            );
-        });
-        out.push(<div class={"small-spacer"}></div>);
-        return out;
+        return <>
+            <h3 class="ruin-result-heading">{result.title}</h3>
+            <div class="ruin-result-details">
+                {result.detail.map((detail, index) => <p key={index}>{detail}</p>)}
+            </div>
+            <div class="ruin-result-footer">
+                <button type="button" class="ruin-reroll" title="Reroll this result" aria-label={`Reroll ${result.title}`}
+                    disabled={this.state.busy || !this.state.ruins.length} onClick={() => this.reroll(result)}><MdRefresh /></button>
+            </div>
+        </>;
     }
 
     /** Displays results of one kind without changing how they are generated. */
@@ -332,10 +324,7 @@ export class Ruins extends Component<Props, State> {
                         <div class="ruin-action-buttons">
                             <button disabled={this.state.busy || !this.state.name.trim()} onClick={() => this.persist(false)}>{this.state.savedId ? "Save as new" : "Save ruin"}</button>
                             {this.state.savedId && <button disabled={this.state.busy || !this.state.name.trim()} onClick={() => this.persist(true)}>Update saved ruin</button>}
-                            <button onClick={() => this.copyPrompt()}>Copy image prompt</button>
-                            <button onClick={() => this.setState({showPrompt: !this.state.showPrompt})}>{this.state.showPrompt ? "Hide prompt" : "View prompt"}</button>
                         </div>
-                        {this.state.showPrompt && <textarea readOnly aria-label="Image prompt" value={createRuinPrompt(this.state.result)} rows={5} />}
                         {this.state.status && <p role="status">{this.state.status}</p>}
                     </div>
                     <section class="ruins-pane ruins-properties" aria-label="Ruin properties">

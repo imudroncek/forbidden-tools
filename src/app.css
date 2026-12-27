@@ -1,4 +1,6 @@
 .app {
+  /* Equal content gutters leave room for the portrait navigator. */
+  --page-gutter: 55px;
   width: 100vw;
   height: 100vh;
   text-align: center;
