@@ -3,37 +3,77 @@
     color: #282828;
     position: absolute;
     z-index: 10;
-    overscroll-behavior: contain;
     display: flex;
     box-sizing: border-box;
 }
 
-/* Contextual actions remain visible even when the main menu is collapsed.
-   Short screens can scroll the entire strip instead of clipping actions. */
+/* Extend the surface past the screen edges so the shadow never ends abruptly.
+   Padding replaces the old off-screen dummy button; it cannot receive focus. */
 .navigator-small {
-    width: 50px;
-    max-height: calc(100% - env(safe-area-inset-top, 0px));
-    bottom: 0;
-    right: 0;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    width: 100px;
+    bottom: -50px;
+    right: -50px;
+    padding: 0 50px 50px 0;
     border-radius: 5px 0 0 0;
     box-shadow: -2px -2px 10px 1px;
     flex-direction: column;
-    overflow-y: auto;
-    scrollbar-width: none;
-}
-.navigator-small:not(.navigator-extended) .slot-main .navigator-button:not(.navigator-toggle) {
-    display: none;
 }
 .navigator-large {
-    max-width: 100%;
-    left: 0;
-    top: 0;
+    max-width: calc(100% + 50px);
+    left: -50px;
+    top: -50px;
+    padding: 50px 0 0 50px;
     border-radius: 0 0 5px 0;
     box-shadow: 2px 2px 10px 1px;
     flex-direction: row;
-    overflow-x: auto;
+}
+
+/* Only the visible part scrolls. Even a short screen can reach all actions. */
+.navigator-scroll {
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    overscroll-behavior: contain;
     scrollbar-width: none;
+}
+.navigator-small .navigator-scroll {
+    flex-direction: column;
+    max-height: calc(100vh - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
+}
+.navigator-large .navigator-scroll {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* The four route buttons slide into and out of view, while contextual actions
+   and the toggle move with the top edge of the bottom-anchored navigator. */
+.navigator-small .slot-main {
+    max-height: 50px;
+    overflow: hidden;
+    transition: max-height 1s ease;
+}
+.navigator-small.navigator-extended .slot-main {
+    max-height: 250px;
+}
+.navigator-small:not(.navigator-extended) .slot-main .navigator-button:not(.navigator-toggle) {
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s 1s;
+}
+.navigator-small.navigator-extended .slot-main .navigator-button:not(.navigator-toggle) {
+    visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+    .navigator-small .slot-main,
+    .navigator-small:not(.navigator-extended) .slot-main .navigator-button:not(.navigator-toggle) {
+        transition: none;
+    }
 }
 @media (max-width: 499px) { .navigator-large { display: none; } }
 @media (min-width: 500px) { .navigator-small { display: none; } }

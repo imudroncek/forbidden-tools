@@ -48,7 +48,7 @@ h1 {
   line-height: 1.1;
 }
 
-/* Outlined controls are shared by every page, popup and navbar. */
+/* Outlined controls are shared by pages and popups; navbar buttons override this. */
 button, input::file-selector-button {
   background: transparent;
   color: inherit;
