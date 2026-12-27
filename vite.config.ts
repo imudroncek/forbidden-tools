@@ -12,7 +12,16 @@ export default defineConfig({
     // JSON.stringify is required so it outputs as a string literal: '"1.0.0"'
     '__APP_VERSION__': JSON.stringify(packageJson.version),
   },
-  plugins: [preact(), VitePWA({
+  plugins: [preact(), {
+      name: 'app-version',
+      // Expose the deployed package version to App Router without running this app.
+      transformIndexHtml() {
+        return [{
+          tag: 'meta',
+          attrs: { name: 'app-version', content: packageJson.version },
+        }];
+      },
+    }, VitePWA({
     registerType: 'autoUpdate',
     injectRegister: false,
 
