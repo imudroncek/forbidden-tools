@@ -52,7 +52,7 @@ export class NavigatorSlot extends Component<Props, State> {
     render() {
         if (this.props.type === NavigatorSlotType.MAIN) {
             return (
-                <div class={`slot slot-${this.props.size == NavigatorButtonSize.SMALL ? 'small' : 'large'}`}>
+                <div class={`slot slot-main slot-${this.props.size == NavigatorButtonSize.SMALL ? 'small' : 'large'}`}>
                     {this.state.children}
                 </div>
             )

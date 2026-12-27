@@ -30,3 +30,11 @@ export function takeRuinForEditing(): SavedRuin | undefined {
     draft = undefined;
     return ruin;
 }
+
+/** Pick the first unused default name without changing existing or custom names. */
+export function nextRuinName(ruins: Pick<SavedRuin, 'name'>[]): string {
+    const names = new Set(ruins.map(ruin => ruin.name.trim().toLowerCase()));
+    let number = 1;
+    while (names.has(`ruin #${number}`)) number++;
+    return `Ruin #${number}`;
+}

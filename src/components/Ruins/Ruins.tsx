@@ -1,14 +1,17 @@
 import './Ruins.css'
 import bundledRuins from '../../../external/ruins.json';
 
-import { MdCastle, MdClear, MdReplay, MdRefresh } from 'react-icons/md'
+import { MdClear, MdReplay, MdRefresh, MdSave } from 'react-icons/md'
+import { GiCastleRuins } from 'react-icons/gi';
+import { Popup } from '../Popup/Popup';
+import { RuinName } from '../RuinName/RuinName';
 import { ProgressOverlay } from '../ProgressOverlay/ProgressOverlay';
 import { Component, JSX } from 'preact';
 import { NavigatorContext } from '../Navigator/Context/NavigatorContext';
 import { Navigator } from '../Navigator/Navigator';
 import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
-import { RuinResult, copyResults, takeRuinForEditing } from '../../common/ruinModel';
-import { getRuin, newRuin, saveRuin } from '../../common/ruinStorage';
+import { RuinResult, copyResults, nextRuinName, takeRuinForEditing } from '../../common/ruinModel';
+import { getRuin, listRuins, newRuin, saveRuin } from '../../common/ruinStorage';
 
 const DICE_TYPE = {
     D66: "D66",
@@ -53,6 +56,7 @@ interface State {
     savedId?: string;
     status: string;
     busy: boolean;
+    savePopup: boolean;
 }
 
 export class Ruins extends Component<Props, State> {
@@ -62,7 +66,7 @@ export class Ruins extends Component<Props, State> {
             overlay: false,
             ruins: bundledRuins,
             fetching: false,
-            result: [], name: "", status: "", busy: false
+            result: [], name: "", status: "", busy: false, savePopup: false
         }
     }
 
@@ -74,7 +78,6 @@ export class Ruins extends Component<Props, State> {
         const saved = takeRuinForEditing();
         if (saved) {
             this.setState({result: copyResults(saved.results), name: saved.name, savedId: saved.id});
-            this.addExtraButtons();
         }
         this.setState({fetching: true});
         try {
@@ -88,6 +91,15 @@ export class Ruins extends Component<Props, State> {
         }
     }
 
+    componentDidUpdate(_previousProps: Readonly<Props>, previousState: Readonly<State>) {
+        if (previousState.overlay !== this.state.overlay || previousState.busy !== this.state.busy ||
+            Boolean(previousState.result.length) !== Boolean(this.state.result.length) ||
+            previousState.savedId !== this.state.savedId) {
+            if (this.state.result.length && !this.state.overlay) this.addExtraButtons();
+            else this.removeExtraButtons();
+        }
+    }
+
     componentWillUnmount() {
         this.mounted = false;
         this.removeExtraButtons();
@@ -98,7 +110,7 @@ export class Ruins extends Component<Props, State> {
     }
 
     discardRuin() {
-        this.setState({result: [], name: "", savedId: undefined, status: ""});
+        this.setState({result: [], name: "", savedId: undefined, status: "", savePopup: false});
         this.removeExtraButtons();
     }
 
@@ -112,14 +124,16 @@ export class Ruins extends Component<Props, State> {
     addExtraButtons() {
         const smallNavigator: Navigator = this.context.small.current;
         const largeNavigator: Navigator = this.context.large.current;
-        smallNavigator?.setChildren([
-            <NavigatorButton size={NavigatorButtonSize.SMALL} label="Discard ruin" onClick={() => this.discardRuin()}><MdClear/></NavigatorButton>,
-            <NavigatorButton size={NavigatorButtonSize.SMALL} label="Regenerate ruin" onClick={() => this.reGenerateRuin()}><MdReplay/></NavigatorButton>
-        ]);
-        largeNavigator?.setChildren([
-            <NavigatorButton size={NavigatorButtonSize.LARGE} label="Regenerate ruin" onClick={() => this.reGenerateRuin()}><MdReplay/></NavigatorButton>,
-            <NavigatorButton size={NavigatorButtonSize.LARGE} label="Discard ruin" onClick={() => this.discardRuin()}><MdClear/></NavigatorButton>
-        ]);
+        const actions = (size: NavigatorButtonSize) => [
+            <NavigatorButton size={size} label="Regenerate ruin" disabled={this.state.busy} onClick={() => this.reGenerateRuin()}><MdReplay /></NavigatorButton>,
+            <NavigatorButton size={size} label="Discard ruin" disabled={this.state.busy} onClick={() => this.discardRuin()}><MdClear /></NavigatorButton>,
+            <NavigatorButton size={size} label="Save ruin" disabled={this.state.busy} onClick={() => {
+                if (this.state.savedId) this.setState({savePopup: true, status: ""});
+                else void this.persist(false);
+            }}><MdSave /></NavigatorButton>
+        ];
+        smallNavigator?.setChildren(actions(NavigatorButtonSize.SMALL).reverse());
+        largeNavigator?.setChildren(actions(NavigatorButtonSize.LARGE));
     }
 
     async reGenerateRuin() {
@@ -128,8 +142,16 @@ export class Ruins extends Component<Props, State> {
     }
 
     async generateRuin() {
+        if (this.state.busy || this.state.overlay) return;
         this.setState({overlay: true});
         try {
+            if (!this.state.name) {
+                let name = "Ruin #1";
+                try { name = nextRuinName(await listRuins()); }
+                catch { /* The draft remains usable if local storage is unavailable. */ }
+                if (!this.mounted) return;
+                this.setState({name});
+            }
             if (this.state.ruins.length > 0) {
                 this.processRuins();
             } else {
@@ -149,10 +171,7 @@ export class Ruins extends Component<Props, State> {
             console.error(error);
         } finally {
             await this.delay(5000);
-            this.setState({overlay: false});
-            if (this.mounted && this.state.result.length > 0) {
-                this.addExtraButtons();
-            }
+            if (this.mounted) this.setState({overlay: false});
         }
     }
 
@@ -210,6 +229,7 @@ export class Ruins extends Component<Props, State> {
     }
 
     private async persist(update: boolean) {
+        if (this.state.busy) return;
         const name = this.state.name.trim();
         if (!name) { this.setState({status: "Enter a name first."}); return; }
         this.setState({busy: true, status: ""});
@@ -219,7 +239,7 @@ export class Ruins extends Component<Props, State> {
             if (update && !existing) throw new Error("The original ruin was deleted. Save as new instead.");
             const ruin = existing ? {...existing, name, results, updatedAt: Date.now()} : newRuin(name, results);
             await saveRuin(ruin);
-            this.setState({savedId: ruin.id, status: "Ruin saved."});
+            this.setState({savedId: ruin.id, status: "Ruin saved.", savePopup: false});
         } catch (error) {
             this.setState({status: error instanceof Error ? error.message : "Could not save the ruin."});
         } finally {
@@ -311,21 +331,15 @@ export class Ruins extends Component<Props, State> {
         return (
             <div class={"ruins background-blur bellefair-regular"}>
                 <ProgressOverlay visible={this.state.overlay} />
-                <div hidden={this.state.result.length > 0} class={"text"}>
-                    <h1><MdCastle/></h1>
+                <div hidden={this.state.result.length > 0 || this.state.overlay} class={"text"}>
+                    <h1><GiCastleRuins/></h1>
                     <button class={"generate-button bellefair-regular"} onClick={() => this.generateRuin()}>Generate Ruin</button>
                     {this.state.status && <p role="status">{this.state.status}</p>}
                 </div>
                 <div hidden={this.state.result.length === 0 || this.state.overlay} class={"scrollable"}>
-                    <div class="large-spacer" />
                     <div class="ruin-actions">
-                        <label for="ruin-name">Ruin name</label>
-                        <input id="ruin-name" value={this.state.name} maxLength={120} onInput={event => this.setState({name: event.currentTarget.value})} />
-                        <div class="ruin-action-buttons">
-                            <button disabled={this.state.busy || !this.state.name.trim()} onClick={() => this.persist(false)}>{this.state.savedId ? "Save as new" : "Save ruin"}</button>
-                            {this.state.savedId && <button disabled={this.state.busy || !this.state.name.trim()} onClick={() => this.persist(true)}>Update saved ruin</button>}
-                        </div>
-                        {this.state.status && <p role="status">{this.state.status}</p>}
+                        <RuinName name={this.state.name} disabled={this.state.busy} onRename={name => this.setState({name, status: ""})} />
+                        {this.state.status && !this.state.savePopup && <p role="status">{this.state.status}</p>}
                     </div>
                     <section class="ruins-pane ruins-properties" aria-label="Ruin properties">
                         <h2 class="ruins-pane-title">Ruin properties</h2>
@@ -339,8 +353,15 @@ export class Ruins extends Component<Props, State> {
                             {this.getResults("building")}
                         </div>
                     </section>
-                    <div class="large-spacer" />
                 </div>
+                {this.state.savePopup && <Popup title="Save ruin" busy={this.state.busy} onClose={() => this.setState({savePopup: false})}>
+                    <p>Update the saved ruin or create a separate copy?</p>
+                    {this.state.status && <p role="status">{this.state.status}</p>}
+                    <div class="popup-actions">
+                        <button disabled={this.state.busy} onClick={() => void this.persist(false)}>Save as new</button>
+                        <button disabled={this.state.busy} onClick={() => void this.persist(true)}>Update saved ruin</button>
+                    </div>
+                </Popup>}
             </div>
         );
     }

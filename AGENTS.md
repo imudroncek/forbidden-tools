@@ -10,6 +10,8 @@
 
 ## Interface design
 
+- Use outlined buttons throughout the app, including popup and contextual navbar controls. Prefer thematic icons where available (quill for naming, books for saved ruins). Use popups for infrequent editing, file selection, prompt display and destructive confirmations. Keep the primary content free of permanent forms. Ensure every scrollable list can reveal its final item at the actual visible viewport height.
+
 - Use equal left and right content margins in portrait layouts. Avoid standalone page titles on tool pages; section labels and the home screen branding are not page titles.
 - Put page- or selection-specific navigation and commands in the existing contextual navigator slots for both sizes. Register them only while relevant, clear them when leaving the page or selection, and provide accessible button labels. Keep field-specific controls next to their fields and result-specific controls in their cards.
 

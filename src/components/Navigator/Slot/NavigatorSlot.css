@@ -1,28 +1,6 @@
-.separator {
-    background-color: #282828;
-    position: relative;
-}
-
-.separator-small {
-    width: 40%;
-    height: 1px;
-    left: 5%;
-}
-
-.separator-large {
-    height: 40%;
-    width: 1px;
-    top: 55%;
-}
-
-.slot {
-    display: flex;
-}
-
-.slot-small {
-    flex-direction: column;
-}
-
-.slot-large {
-    flex-direction: row;
-}
+.separator { background-color: #282828; flex-shrink: 0; }
+.separator-small { width: 36px; height: 1px; margin: 3px auto; }
+.separator-large { height: 36px; width: 1px; margin: auto 3px; }
+.slot { display: flex; flex-shrink: 0; }
+.slot-small { flex-direction: column; }
+.slot-large { flex-direction: row; }

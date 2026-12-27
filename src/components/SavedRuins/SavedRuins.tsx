@@ -1,5 +1,8 @@
-import { Component } from 'preact';
-import { MdArrowBack, MdCastle, MdEdit, MdImage } from 'react-icons/md';
+import { Component, createRef } from 'preact';
+import { MdArrowBack, MdImage, MdAdd, MdUpload, MdDownload, MdDeleteOutline, MdAddPhotoAlternate } from 'react-icons/md';
+import { GiCastleRuins, GiScrollQuill, GiScrollUnfurled } from 'react-icons/gi';
+import { Popup } from '../Popup/Popup';
+import { RuinName } from '../RuinName/RuinName';
 import { NavigatorContext } from '../Navigator/Context/NavigatorContext';
 import { Navigator } from '../Navigator/Navigator';
 import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
@@ -25,19 +28,24 @@ class RuinImage extends Component<{image?: Blob; name: string}, {url: string}> {
     }
 }
 
+type PopupType = 'prompt' | 'upload' | 'import' | 'delete';
+
 interface State {
     ruins: SavedRuin[];
     selected?: string;
-    name: string;
     loading: boolean;
     busy: boolean;
     status: string;
-    showPrompt: boolean;
+    popup?: PopupType;
+    file?: File;
+    popupStatus: string;
 }
 
 export class SavedRuins extends Component<{}, State> {
     static contextType = NavigatorContext;
-    state: State = {ruins: [], name: '', loading: true, busy: false, status: '', showPrompt: false};
+    state: State = {ruins: [], loading: true, busy: false, status: '', popupStatus: ''};
+    private page = createRef<HTMLDivElement>();
+    private listScroll = 0;
 
     async componentDidMount() {
         await this.refresh();
@@ -46,6 +54,9 @@ export class SavedRuins extends Component<{}, State> {
     componentDidUpdate(_previousProps: Readonly<{}>, previousState: Readonly<State>) {
         if (previousState.selected !== this.state.selected || previousState.busy !== this.state.busy) {
             this.updateContextualActions();
+        }
+        if (previousState.selected !== this.state.selected && this.page.current) {
+            this.page.current.scrollTop = this.state.selected ? 0 : this.listScroll;
         }
     }
 
@@ -58,22 +69,31 @@ export class SavedRuins extends Component<{}, State> {
         this.context.large?.current?.removeChildren();
     }
 
-    /** Detail-only navigation belongs in the shared navigator, in both layouts. */
+    private get selectedRuin() {
+        return this.state.ruins.find(item => item.id === this.state.selected);
+    }
+
+    /** Detail commands are registered once per selection or busy-state change. */
     private updateContextualActions() {
         if (!this.state.selected) {
             this.clearContextualActions();
             return;
         }
-        const back = () => this.setState({selected: undefined, status: '', showPrompt: false});
-        const edit = () => {
-            const ruin = this.state.ruins.find(item => item.id === this.state.selected);
-            if (ruin) this.load(ruin);
-        };
         const addActions = (navigator: Navigator | undefined, size: NavigatorButtonSize) => {
-            navigator?.setChildren([
-                <NavigatorButton size={size} label="Back to saved ruins" disabled={this.state.busy} onClick={back}><MdArrowBack /></NavigatorButton>,
-                <NavigatorButton size={size} label="Load into generator" disabled={this.state.busy} onClick={edit}><MdEdit /></NavigatorButton>
-            ]);
+            const actions = [
+                <NavigatorButton size={size} label="Back to saved ruins" disabled={this.state.busy} onClick={() => this.setState({selected: undefined, status: ''})}><MdArrowBack /></NavigatorButton>,
+                <NavigatorButton size={size} label="Load into generator" disabled={this.state.busy} onClick={() => {
+                    const ruin = this.selectedRuin;
+                    if (ruin) this.load(ruin);
+                }}><GiScrollQuill /></NavigatorButton>,
+                <NavigatorButton size={size} label="View prompt" disabled={this.state.busy} onClick={() => this.openPopup('prompt')}><GiScrollUnfurled /></NavigatorButton>,
+                <NavigatorButton size={size} label="Export ruin" disabled={this.state.busy} onClick={() => {
+                    const ruin = this.selectedRuin;
+                    if (ruin) void this.run(() => exportRuins([ruin]), 'Backup exported.');
+                }}><MdDownload /></NavigatorButton>,
+                <NavigatorButton size={size} label="Delete ruin" disabled={this.state.busy} onClick={() => this.openPopup('delete')}><MdDeleteOutline /></NavigatorButton>
+            ];
+            navigator?.setChildren(size === NavigatorButtonSize.SMALL ? [...actions].reverse() : actions);
         };
         addActions(this.context.small?.current, NavigatorButtonSize.SMALL);
         addActions(this.context.large?.current, NavigatorButtonSize.LARGE);
@@ -93,22 +113,27 @@ export class SavedRuins extends Component<{}, State> {
         return error instanceof Error ? error.message : 'The operation failed. Check available browser storage.';
     }
 
-    /** Serialize user actions and show a useful success or error message. */
-    private async run(action: () => Promise<void>, success: string) {
-        this.setState({busy: true, status: ''});
+    /** Serialize storage changes and leave a failed popup open for retry. */
+    private async run(action: () => Promise<void>, success: string): Promise<boolean> {
+        if (this.state.busy) return false;
+        this.setState({busy: true, status: '', popupStatus: ''});
         try {
             await action();
             await this.refresh();
-            this.setState({status: success});
+            this.setState({status: success, popup: undefined, file: undefined});
+            return true;
         } catch (error) {
-            this.setState({status: this.message(error)});
+            const message = this.message(error);
+            this.setState(this.state.popup ? {popupStatus: message} : {status: message});
+            return false;
         } finally {
             this.setState({busy: false});
         }
     }
 
     private select(ruin: SavedRuin) {
-        this.setState({selected: ruin.id, name: ruin.name, status: '', showPrompt: false});
+        this.listScroll = this.page.current?.scrollTop ?? 0;
+        this.setState({selected: ruin.id, status: ''});
     }
 
     private update(ruin: SavedRuin, changes: Partial<SavedRuin>, status: string) {
@@ -120,45 +145,83 @@ export class SavedRuins extends Component<{}, State> {
         this.context.large?.current?.navigateTo('ruins');
     }
 
+    private openPopup(popup: PopupType) {
+        this.setState({popup, file: undefined, popupStatus: '', status: ''});
+    }
+
+    private closePopup = () => {
+        if (!this.state.busy) this.setState({popup: undefined, file: undefined, popupStatus: ''});
+    };
+
     private async copy(ruin: SavedRuin) {
         try {
             await copyRuinPrompt(ruin.results);
-            this.setState({status: 'Image prompt copied.'});
+            this.setState({popupStatus: 'Image prompt copied.'});
         } catch {
-            this.setState({showPrompt: true, status: 'Select and copy the prompt below.'});
+            this.setState({popupStatus: 'Select and copy the prompt text.'});
         }
     }
 
-    private renderDetail(ruin: SavedRuin) {
-        return <section class="saved-ruin-detail">
-            <div class="saved-ruin-illustration"><RuinImage image={ruin.illustration} name={ruin.name} /></div>
-            <label class="saved-ruin-upload">
-                {ruin.illustration ? 'Replace illustration' : 'Upload illustration'}
-                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={this.state.busy}
-                    onChange={event => {
-                        const file = event.currentTarget.files?.[0];
-                        event.currentTarget.value = '';
-                        if (file) this.run(async () => {
-                            await validateImage(file);
-                            await saveRuin({...ruin, illustration: file, updatedAt: Date.now()});
-                        }, 'Illustration saved.');
-                    }} />
-            </label>
-            {ruin.illustration && <button disabled={this.state.busy} onClick={() => this.update(ruin, {illustration: undefined}, 'Illustration removed.')}>Remove illustration</button>}
-            <label for="saved-ruin-name">Ruin name</label>
-            <input id="saved-ruin-name" maxLength={120} value={this.state.name} onInput={event => this.setState({name: event.currentTarget.value})} />
-            <div class="saved-ruin-buttons">
-                <button disabled={this.state.busy || !this.state.name.trim()} onClick={() => this.update(ruin, {name: this.state.name.trim()}, 'Name saved.')}>Rename</button>
-                <button onClick={() => this.copy(ruin)}>Copy image prompt</button>
-                <button onClick={() => this.setState({showPrompt: !this.state.showPrompt})}>{this.state.showPrompt ? 'Hide prompt' : 'View prompt'}</button>
-                <button disabled={this.state.busy} onClick={() => this.run(() => exportRuins([ruin]), 'Backup exported.')}>Export ruin</button>
-                <button disabled={this.state.busy} onClick={() => {
-                    if (confirm(`Delete "${ruin.name}"? This cannot be undone.`)) {
-                        this.run(async () => { await deleteRuin(ruin.id); this.setState({selected: undefined}); }, 'Ruin deleted.');
-                    }
-                }}>Delete ruin</button>
+    /** File selection and confirmation are separate; cancelling never changes stored data. */
+    private renderPopup(ruin?: SavedRuin) {
+        const {popup, busy, file, popupStatus} = this.state;
+        if (!popup) return null;
+        if (popup === 'prompt' && ruin) return <Popup title="Image prompt" onClose={this.closePopup}>
+            <textarea readOnly aria-label="Image prompt" rows={8} value={createRuinPrompt(ruin.results)} />
+            {popupStatus && <p role="status">{popupStatus}</p>}
+            <div class="popup-actions"><button onClick={() => void this.copy(ruin)}>Copy prompt</button></div>
+        </Popup>;
+        if (popup === 'delete' && ruin) return <Popup title="Delete ruin" busy={busy} onClose={this.closePopup}>
+            <p>Delete "{ruin.name}"? This cannot be undone.</p>
+            {popupStatus && <p role="alert">{popupStatus}</p>}
+            <div class="popup-actions">
+                <button disabled={busy} onClick={this.closePopup}>Cancel</button>
+                <button disabled={busy} onClick={() => void this.run(async () => {
+                    await deleteRuin(ruin.id);
+                    this.setState({selected: undefined});
+                }, 'Ruin deleted.')}>Delete ruin</button>
             </div>
-            {this.state.showPrompt && <textarea readOnly aria-label="Image prompt" rows={6} value={createRuinPrompt(ruin.results)} />}
+        </Popup>;
+        if (popup !== 'import' && !ruin) return null;
+        const importing = popup === 'import';
+        const title = importing ? 'Import ruin backup' : ruin?.illustration ? 'Replace illustration' : 'Upload illustration';
+        return <Popup title={title} busy={busy} onClose={this.closePopup}>
+            <form onSubmit={event => {
+                event.preventDefault();
+                if (!file) return;
+                if (importing) void this.run(async () => { await importRuins(file); }, 'Ruins imported as new entries.');
+                else if (ruin) void this.run(async () => {
+                    await validateImage(file);
+                    await saveRuin({...ruin, illustration: file, updatedAt: Date.now()});
+                }, 'Illustration saved.');
+            }}>
+                <label for="ruin-popup-file">{importing ? 'JSON backup' : 'Image file'}</label>
+                <input id="ruin-popup-file" type="file" accept={importing ? '.json,application/json' : 'image/png,image/jpeg,image/webp,image/gif'}
+                    disabled={busy} onChange={event => this.setState({file: event.currentTarget.files?.[0], popupStatus: ''})} />
+                {popupStatus && <p role="alert">{popupStatus}</p>}
+                <div class="popup-actions">
+                    <button type="button" disabled={busy} onClick={this.closePopup}>Cancel</button>
+                    <button type="submit" disabled={busy || !file}>{importing ? 'Import' : 'Upload'}</button>
+                </div>
+            </form>
+        </Popup>;
+    }
+
+    private renderDetail(ruin: SavedRuin) {
+        const uploadLabel = ruin.illustration ? 'Replace illustration' : 'Upload illustration';
+        return <section class="saved-ruin-detail">
+            <RuinName name={ruin.name} disabled={this.state.busy} onRename={async name => {
+                if (!await this.update(ruin, {name}, 'Name saved.')) throw new Error('Could not rename the ruin.');
+            }} />
+            <div class="saved-ruin-illustration">
+                <RuinImage image={ruin.illustration} name={ruin.name} />
+                <div class="illustration-actions">
+                    <button class="icon-button" title={uploadLabel} aria-label={uploadLabel} disabled={this.state.busy}
+                        onClick={() => this.openPopup('upload')}><MdAddPhotoAlternate /></button>
+                    {ruin.illustration && <button class="icon-button" title="Remove illustration" aria-label="Remove illustration"
+                        disabled={this.state.busy} onClick={() => void this.update(ruin, {illustration: undefined}, 'Illustration removed.')}><MdDeleteOutline /></button>}
+                </div>
+            </div>
             <div class="saved-ruin-results">
                 {ruin.results.map((result, index) => <article key={index}>
                     <h3>{result.title}</h3>
@@ -169,30 +232,27 @@ export class SavedRuins extends Component<{}, State> {
     }
 
     render() {
-        const selected = this.state.ruins.find(ruin => ruin.id === this.state.selected);
-        return <div class="saved-ruins background-blur bellefair-regular">
+        const selected = this.selectedRuin;
+        return <div ref={this.page} class="saved-ruins background-blur bellefair-regular">
             <main aria-label="Saved ruins">
                 {this.state.status && <p role="status" class="saved-ruin-status">{this.state.status}</p>}
                 {selected ? this.renderDetail(selected) : <>
-                    <div class="saved-ruin-buttons">
-                        <label class="saved-ruin-upload">Import backup
-                            <input type="file" accept=".json,application/json" disabled={this.state.busy}
-                                onChange={event => {
-                                    const file = event.currentTarget.files?.[0];
-                                    event.currentTarget.value = '';
-                                    if (file) this.run(async () => { await importRuins(file); }, 'Ruins imported as new entries.');
-                                }} />
-                        </label>
-                    </div>
                     {this.state.loading ? <p>Loading saved ruins…</p> : this.state.ruins.length === 0 ?
-                        <p>No saved ruins yet. Generate and save one to start your collection.</p> :
+                        <p>No saved ruins yet.</p> :
                         <div class="saved-ruin-list">
                             {this.state.ruins.map(ruin => <button key={ruin.id} class="saved-ruin-card" disabled={this.state.busy} onClick={() => this.select(ruin)}>
-                                <div class="saved-ruin-thumbnail">{ruin.illustration ? <RuinImage image={ruin.illustration} name={ruin.name} /> : <MdCastle />}</div>
+                                <div class="saved-ruin-thumbnail">{ruin.illustration ? <RuinImage image={ruin.illustration} name={ruin.name} /> : <GiCastleRuins />}</div>
                                 <span><strong>{ruin.name}</strong><small>{ruin.results.find(r => r.sectionId === 2)?.detail[0]} · {ruin.results.filter(r => r.kind === 'building').length} buildings</small></span>
                             </button>)}
                         </div>}
+                    <div class="saved-ruin-list-actions">
+                        <button class="icon-button" title="Generate new ruin" aria-label="Generate new ruin" disabled={this.state.busy}
+                            onClick={() => this.context.large?.current?.navigateTo('ruins')}><MdAdd /></button>
+                        <button class="icon-button" title="Import backup" aria-label="Import backup" disabled={this.state.busy}
+                            onClick={() => this.openPopup('import')}><MdUpload /></button>
+                    </div>
                 </>}
+                {this.renderPopup(selected)}
             </main>
         </div>;
     }

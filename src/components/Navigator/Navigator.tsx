@@ -1,6 +1,7 @@
 import { LocationProvider } from 'preact-iso';
 import { Component, createRef, RefObject, VNode } from 'preact';
-import { MdCollectionsBookmark, MdOutlineKeyboardArrowUp, MdOutlineKeyboardArrowDown, MdPublic, MdCastle, MdImage } from 'react-icons/md';
+import { MdOutlineKeyboardArrowUp, MdOutlineKeyboardArrowDown, MdPublic, MdImage } from 'react-icons/md';
+import { GiBookPile, GiCastleRuins } from 'react-icons/gi';
 import { NavigatorButton, NavigatorButtonSize } from './Button/NavigatorButton';
 import { NavigatorSlot, NavigatorSlotType } from './Slot/NavigatorSlot';
 
@@ -82,12 +83,12 @@ export class Navigator extends Component<Props, State> {
                 <div class={this.state.style} >
                     <NavigatorSlot size={NavigatorButtonSize.SMALL} type={NavigatorSlotType.EXTRA} ref={this.extraRef} />
                     <NavigatorSlot size={NavigatorButtonSize.SMALL} type={NavigatorSlotType.MAIN} ref={this.mainRef} >
-                        <NavigatorButton ref={this.collapseButton} hidden={!this.state.extended} size={NavigatorButtonSize.SMALL} onClick={() => this.arrowClicked()}><MdOutlineKeyboardArrowDown/></NavigatorButton>
-                        <NavigatorButton ref={this.extendButton} hidden={this.state.extended} size={NavigatorButtonSize.SMALL} onClick={() => this.arrowClicked()}><MdOutlineKeyboardArrowUp/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('ruins')}><MdCastle/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.SMALL} label="Saved ruins" onClick={() => this.navigateTo('saved-ruins')}><MdCollectionsBookmark/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('links')}><MdPublic/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.navigateTo('background')}><MdImage/></NavigatorButton>
+                        <NavigatorButton ref={this.collapseButton} toggle label="Collapse navigation" hidden={!this.state.extended} size={NavigatorButtonSize.SMALL} onClick={() => this.arrowClicked()}><MdOutlineKeyboardArrowDown/></NavigatorButton>
+                        <NavigatorButton ref={this.extendButton} toggle label="Expand navigation" hidden={this.state.extended} size={NavigatorButtonSize.SMALL} onClick={() => this.arrowClicked()}><MdOutlineKeyboardArrowUp/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.SMALL} label="Ruin generator" onClick={() => this.navigateTo('ruins')}><GiCastleRuins/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.SMALL} label="Saved ruins" onClick={() => this.navigateTo('saved-ruins')}><GiBookPile/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.SMALL} label="Links" onClick={() => this.navigateTo('links')}><MdPublic/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.SMALL} label="Background" onClick={() => this.navigateTo('background')}><MdImage/></NavigatorButton>
                         <NavigatorButton size={NavigatorButtonSize.SMALL}>bk</NavigatorButton>
                     </NavigatorSlot>
                 </div>      
@@ -97,10 +98,10 @@ export class Navigator extends Component<Props, State> {
                 <div class={"navigator navigator-large"}>
                     <NavigatorSlot size={NavigatorButtonSize.LARGE} type={NavigatorSlotType.MAIN} ref={this.mainRef} >
                         <NavigatorButton size={NavigatorButtonSize.LARGE}>bk</NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('background')}><MdImage/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('links')}><MdPublic/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.LARGE} label="Saved ruins" onClick={() => this.navigateTo('saved-ruins')}><MdCollectionsBookmark/></NavigatorButton>
-                        <NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.navigateTo('ruins')}><MdCastle/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.LARGE} label="Background" onClick={() => this.navigateTo('background')}><MdImage/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.LARGE} label="Links" onClick={() => this.navigateTo('links')}><MdPublic/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.LARGE} label="Saved ruins" onClick={() => this.navigateTo('saved-ruins')}><GiBookPile/></NavigatorButton>
+                        <NavigatorButton size={NavigatorButtonSize.LARGE} label="Ruin generator" onClick={() => this.navigateTo('ruins')}><GiCastleRuins/></NavigatorButton>
                     </NavigatorSlot>
                     <NavigatorSlot size={NavigatorButtonSize.LARGE} type={NavigatorSlotType.EXTRA} ref={this.extraRef} />
                 </div>
