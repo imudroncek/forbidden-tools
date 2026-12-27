@@ -1,6 +1,5 @@
 import { Component, createRef } from 'preact';
-import { MdArrowBack, MdImage, MdAdd, MdUpload, MdDownload, MdDeleteOutline, MdAddPhotoAlternate } from 'react-icons/md';
-import { GiCastleRuins, GiScrollQuill, GiScrollUnfurled } from 'react-icons/gi';
+import { MdArrowBack, MdImage, MdEdit, MdDescription, MdCastle, MdAdd, MdUpload, MdDownload, MdDeleteOutline, MdAddPhotoAlternate } from 'react-icons/md';
 import { Popup } from '../Popup/Popup';
 import { RuinName } from '../RuinName/RuinName';
 import { NavigatorContext } from '../Navigator/Context/NavigatorContext';
@@ -85,8 +84,8 @@ export class SavedRuins extends Component<{}, State> {
                 <NavigatorButton size={size} label="Load into generator" disabled={this.state.busy} onClick={() => {
                     const ruin = this.selectedRuin;
                     if (ruin) this.load(ruin);
-                }}><GiScrollQuill /></NavigatorButton>,
-                <NavigatorButton size={size} label="View prompt" disabled={this.state.busy} onClick={() => this.openPopup('prompt')}><GiScrollUnfurled /></NavigatorButton>,
+                }}><MdEdit /></NavigatorButton>,
+                <NavigatorButton size={size} label="View prompt" disabled={this.state.busy} onClick={() => this.openPopup('prompt')}><MdDescription /></NavigatorButton>,
                 <NavigatorButton size={size} label="Export ruin" disabled={this.state.busy} onClick={() => {
                     const ruin = this.selectedRuin;
                     if (ruin) void this.run(() => exportRuins([ruin]), 'Backup exported.');
@@ -241,7 +240,7 @@ export class SavedRuins extends Component<{}, State> {
                         <p>No saved ruins yet.</p> :
                         <div class="saved-ruin-list">
                             {this.state.ruins.map(ruin => <button key={ruin.id} class="saved-ruin-card" disabled={this.state.busy} onClick={() => this.select(ruin)}>
-                                <div class="saved-ruin-thumbnail">{ruin.illustration ? <RuinImage image={ruin.illustration} name={ruin.name} /> : <GiCastleRuins />}</div>
+                                <div class="saved-ruin-thumbnail">{ruin.illustration ? <RuinImage image={ruin.illustration} name={ruin.name} /> : <MdCastle />}</div>
                                 <span><strong>{ruin.name}</strong><small>{ruin.results.find(r => r.sectionId === 2)?.detail[0]} · {ruin.results.filter(r => r.kind === 'building').length} buildings</small></span>
                             </button>)}
                         </div>}

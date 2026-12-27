@@ -1,8 +1,7 @@
 import './Ruins.css'
 import bundledRuins from '../../../external/ruins.json';
 
-import { MdClear, MdReplay, MdRefresh, MdSave } from 'react-icons/md'
-import { GiCastleRuins } from 'react-icons/gi';
+import { MdClear, MdReplay, MdRefresh, MdSave, MdCastle } from 'react-icons/md'
 import { Popup } from '../Popup/Popup';
 import { RuinName } from '../RuinName/RuinName';
 import { ProgressOverlay } from '../ProgressOverlay/ProgressOverlay';
@@ -332,7 +331,7 @@ export class Ruins extends Component<Props, State> {
             <div class={"ruins background-blur bellefair-regular"}>
                 <ProgressOverlay visible={this.state.overlay} />
                 <div hidden={this.state.result.length > 0 || this.state.overlay} class={"text"}>
-                    <h1><GiCastleRuins/></h1>
+                    <h1><MdCastle/></h1>
                     <button class={"generate-button bellefair-regular"} onClick={() => this.generateRuin()}>Generate Ruin</button>
                     {this.state.status && <p role="status">{this.state.status}</p>}
                 </div>
