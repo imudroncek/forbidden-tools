@@ -35,7 +35,7 @@ A count may instead be a non-negative integer. A random count is rolled once per
 
 The JSON Schema checks the structure, allowed fields, types and dice expression syntax. It cannot verify relationships or all possible dice outcomes.
 
-A future semantic validator must ensure that:
+The semantic validator checks that:
 - Table IDs are unique, every reference exists, and a generator has at least one MAIN table.
 - Each range begins at or below its end; the endpoints must be possible values of the table's dice expression.
 - Each possible outcome matches exactly one entry; D66 has 36 possible outcomes, not a continuous integer range.
@@ -55,4 +55,14 @@ The parser rejects unsafe integers and expressions containing more than 10,000 i
 
 Use `npm test` (Node.js 22.18 or newer, which supports TypeScript type stripping) to run the dice parser tests. No additional testing dependency is required.
 
-The parser is implemented, but the semantic validator, new generator implementation and data migration are still pending.
+## Semantic validator
+
+The shared TypeScript module `src/common/generatorValidator.ts` exports `validateGenerator(data)`. Its input is a `GeneratorData` from `src/common/generatorModel.ts`, **after structural JSON Schema validation**. It returns `{ errors, warnings }`. Each issue has a stable `code`, a JSON Pointer `path` into the file and a readable `message`. The validator does not roll dice or modify the data.
+
+- Errors block generation: duplicate IDs, missing MAIN tables, missing references, invalid dice/counts, invalid ranges, missing outcomes and overlapping outcomes.
+- Warnings are advisory: unreachable tables and recursive references (including cycles within unreachable tables).
+- Every reference must point to an existing table, even when its count is zero. Only references whose counts can be positive participate in reachability and cycle checks.
+- Valid range endpoints must be actual dice outcomes. For D66, 11–16 followed by 21–66 is complete; 17–20 are not possible results. Ranges in diagnostics refer only to possible outcomes, even when they span a D66 gap.
+- Coverage is checked by sorting and scanning intervals, so even very large dice expressions do not require enumerating outcomes. Cycle and reachability checks use iterative graph walks.
+
+Use `npm test` to run the parser and validator tests. The new generator, structural validation of fetched JSON, runtime execution limits and data migration are still pending.
