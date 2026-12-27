@@ -102,3 +102,69 @@
     background: none;
     border-style: none;
 }
+
+/* Keep the original single scrolling list on portrait and narrow screens. */
+.ruins-pane-title {
+    display: none;
+}
+
+/* The split needs enough width for both readable columns. */
+@media (orientation: landscape) and (min-width: 640px) {
+    .ruins .scrollable:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr);
+        gap: 16px;
+        box-sizing: border-box;
+        width: 100%;
+        height: 100%;
+        padding: 60px 16px 16px;
+        overflow: hidden;
+        align-items: stretch;
+    }
+
+    .ruins .large-spacer {
+        display: none;
+    }
+
+    .ruins-pane {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .ruins-pane-title {
+        display: block;
+        color: white;
+        font-size: 1.5em;
+        margin: 0 0 8px;
+        text-align: left;
+    }
+
+    /* Each pane scrolls independently; its heading stays visible. */
+    .ruins-pane-cards {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+
+    .ruins-pane .result {
+        max-width: none;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .ruins-buildings .ruins-pane-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+        align-content: start;
+        align-items: start;
+        gap: 8px;
+    }
+
+    .ruins-buildings .result {
+        margin-bottom: 0;
+    }
+}
