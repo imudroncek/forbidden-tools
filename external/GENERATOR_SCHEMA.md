@@ -65,4 +65,17 @@ The shared TypeScript module `src/common/generatorValidator.ts` exports `validat
 - Valid range endpoints must be actual dice outcomes. For D66, 11–16 followed by 21–66 is complete; 17–20 are not possible results. Ranges in diagnostics refer only to possible outcomes, even when they span a D66 gap.
 - Coverage is checked by sorting and scanning intervals, so even very large dice expressions do not require enumerating outcomes. Cycle and reachability checks use iterative graph walks.
 
-Use `npm test` to run the parser and validator tests. The new generator, structural validation of fetched JSON, runtime execution limits and data migration are still pending.
+## Generic generator engine
+
+The shared TypeScript module `src/common/generatorEngine.ts` executes the version 1 data format without knowing anything about ruins or the UI.
+
+- `generateTables(data)` evaluates every MAIN table in file order and returns `{ sections, warnings }`. Each section contains the source `tableId`, its `type`, `title` and ordered `detail` strings.
+- `generateTableSection(data, tableId)` evaluates just one MAIN or GROUP and its dependent results. This supports rerolling individual cards without rerolling the rest of a generator.
+- GROUP sections also retain their one-based `groupIndex` and effective `showDescription` setting. Pass these as options when rerolling a specific GROUP instance. Dependent GROUPs carry `parentSectionIndex`, the index of the containing section in the result of that run.
+- Generated sections are ordered by creation. Inline references append text to the current section; GROUPs create separate sections before processing their references. A recursive reference to MAIN does not create another MAIN section.
+
+The engine assumes structurally validated JSON and automatically runs the semantic validator before consuming randomness. Invalid semantic data throws `GeneratorValidationError`, which includes the diagnostics. Advisory warnings remain available in a successful result.
+
+The engine permits legal recursion, but limits each run to **64 nested table invocations** (including the root) and **10,000 total table evaluations** (including MAIN, SUB and GROUP). A caller may lower these limits using `maxDepth` and `maxEvaluations`. If a limit is exceeded, a `GeneratorLimitError` is thrown; no partial result is returned. Optional `random` supplies deterministic randomness for tests.
+
+Use `npm test` to run the parser, validator and engine tests. Structural validation of fetched JSON, migration of the existing ruin data and integration with the live UI remain pending.
