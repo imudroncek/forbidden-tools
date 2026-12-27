@@ -1,0 +1,102 @@
+/* One set of margins for the editor, saved details and the collection. */
+.ruin-page-scroll {
+    height: 100%;
+    width: 100%;
+    max-width: 616px;
+    box-sizing: border-box;
+    padding: 16px var(--page-gutter) calc(32px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-inline: auto;
+    scrollbar-width: none;
+}
+
+.ruin-page-scroll::-webkit-scrollbar { display: none; }
+.ruin-layout { text-align: center; }
+.ruins-pane-title { display: none; }
+.ruin-actions {
+    color: white;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.ruin-actions p { margin: 0; }
+
+.result {
+    border: 2px solid white;
+    border-radius: 5px;
+    margin-bottom: 5px;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+    overflow: hidden;
+    min-width: 0;
+}
+.result h3 { color: white; margin: 12px 8px; }
+.ruin-result-details { background: white; flex: 1; }
+.result p {
+    color: #282828;
+    margin: 0;
+    padding: 16px 5px 0;
+}
+.result-readonly .ruin-result-details { padding-bottom: 12px; }
+
+/* Keep reroll buttons aligned even when adjacent cards have different heights. */
+.ruin-result-footer { display: flex; justify-content: flex-end; background: white; padding: 4px 8px; }
+.ruin-reroll { background: transparent; color: #282828; border: 1px solid #282828; border-radius: 4px; min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; font-size: 1.2em; cursor: pointer; }
+.ruin-reroll:disabled { opacity: .5; cursor: default; }
+
+@media (min-width: 500px) {
+    .ruin-page-scroll { padding-top: 60px; }
+}
+
+@media (orientation: landscape) and (min-width: 640px) {
+    .ruin-page-scroll {
+        max-width: none;
+        padding: 60px 16px 16px;
+    }
+    .ruin-layout:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 16px;
+        overflow: hidden;
+    }
+    .ruin-actions { grid-column: 1 / -1; margin: 0; }
+    .ruins-pane {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+    /* A fixed white rule marks the top of each independently scrolling pane. */
+    .ruins-pane-title {
+        display: block;
+        color: white;
+        font-size: 1.5em;
+        margin: 0 0 8px;
+        padding-bottom: 5px;
+        border-bottom: 1px solid white;
+        text-align: left;
+        flex-shrink: 0;
+    }
+    .ruins-pane-cards {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        padding-bottom: 12px;
+        box-sizing: border-box;
+    }
+    .ruins-buildings .ruins-pane-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+        align-content: start;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .ruins-buildings .result { margin-bottom: 0; }
+}

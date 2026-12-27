@@ -1,3 +1,4 @@
-.ruin-name { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; min-width: 0; }
+.ruin-name { display: flex; align-items: center; justify-content: flex-start; gap: 4px; text-align: left; min-width: 0; }
 .ruin-name h2 { margin: 0; font-size: 1.8em; min-width: 0; overflow-wrap: anywhere; }
-.ruin-name .icon-button { flex: 0 0 auto; }
+/* The quill is an inline action attached to the name, not a separate tile. */
+.ruin-name .icon-button { flex: 0 0 auto; border: 0; }

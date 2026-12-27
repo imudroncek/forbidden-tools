@@ -1,11 +1,12 @@
 import './Ruins.css'
 import bundledRuins from '../../../external/ruins.json';
 
-import { MdClear, MdReplay, MdRefresh, MdSave } from 'react-icons/md'
+import { MdClear, MdReplay, MdSave } from 'react-icons/md'
 import { Popup } from '../Popup/Popup';
 import { RuinName } from '../RuinName/RuinName';
+import { RuinLayout, RuinResultCard } from '../RuinLayout/RuinLayout';
 import { ProgressOverlay } from '../ProgressOverlay/ProgressOverlay';
-import { Component, JSX } from 'preact';
+import { Component } from 'preact';
 import { NavigatorContext } from '../Navigator/Context/NavigatorContext';
 import { Navigator } from '../Navigator/Navigator';
 import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
@@ -304,29 +305,12 @@ export class Ruins extends Component<Props, State> {
         return Math.floor(Math.random() * 6) + 1;
     }
 
-    /** Keep the reroll action at the bottom right, independently of the title length. */
-    private getDetail(result: RuinResult) {
-        return <>
-            <h3 class="ruin-result-heading">{result.title}</h3>
-            <div class="ruin-result-details">
-                {result.detail.map((detail, index) => <p key={index}>{detail}</p>)}
-            </div>
-            <div class="ruin-result-footer">
-                <button type="button" class="ruin-reroll" title="Reroll this result" aria-label={`Reroll ${result.title}`}
-                    disabled={this.state.busy || !this.state.ruins.length} onClick={() => this.reroll(result)}><MdRefresh /></button>
-            </div>
-        </>;
-    }
-
     /** Displays results of one kind without changing how they are generated. */
-    private getResults(kind: RuinResult["kind"]): JSX.Element[] {
+    private getResults(kind: RuinResult["kind"]) {
         return this.state.result
             .filter(result => result.kind === kind)
-            .map((result, index) => (
-                <div class="result" key={index}>
-                    {this.getDetail(result)}
-                </div>
-            ));
+            .map((result, index) => <RuinResultCard key={index} result={result}
+                disabled={this.state.busy || !this.state.ruins.length} onReroll={() => this.reroll(result)} />);
     }
 
     render() {
@@ -337,24 +321,13 @@ export class Ruins extends Component<Props, State> {
                     <p role="status">{this.state.status}</p>
                     <button onClick={() => this.discardRuin()}>Back to saved ruins</button>
                 </div>}
-                <div hidden={this.state.result.length === 0 || this.state.overlay} class={"scrollable"}>
-                    <div class="ruin-actions">
+                <RuinLayout hidden={this.state.result.length === 0 || this.state.overlay}
+                    header={<>
                         <RuinName name={this.state.name} disabled={this.state.busy} onRename={name => this.setState({name, status: ""})} />
                         {this.state.status && !this.state.savePopup && <p role="status">{this.state.status}</p>}
-                    </div>
-                    <section class="ruins-pane ruins-properties" aria-label="Ruin properties">
-                        <h2 class="ruins-pane-title">Ruin properties</h2>
-                        <div class="ruins-pane-cards">
-                            {this.getResults("property")}
-                        </div>
-                    </section>
-                    <section class="ruins-pane ruins-buildings" aria-label="Buildings">
-                        <h2 class="ruins-pane-title">Buildings</h2>
-                        <div class="ruins-pane-cards">
-                            {this.getResults("building")}
-                        </div>
-                    </section>
-                </div>
+                    </>}
+                    properties={this.getResults("property")}
+                    buildings={this.getResults("building")} />
                 {this.state.savePopup && <Popup title="Save ruin" busy={this.state.busy} onClose={() => this.setState({savePopup: false})}>
                     <p>Update the saved ruin or create a separate copy?</p>
                     {this.state.status && <p role="status">{this.state.status}</p>}
