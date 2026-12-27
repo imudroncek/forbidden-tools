@@ -51,7 +51,7 @@
     overflow-y: hidden;
 }
 
-/* The four route buttons slide into and out of view, while contextual actions
+/* The three route buttons slide into and out of view, while contextual actions
    and the toggle move with the top edge of the bottom-anchored navigator. */
 .navigator-small .slot-main {
     max-height: 50px;
@@ -59,7 +59,7 @@
     transition: max-height 1s ease;
 }
 .navigator-small.navigator-extended .slot-main {
-    max-height: 250px;
+    max-height: 200px;
 }
 .navigator-small:not(.navigator-extended) .slot-main .navigator-button:not(.navigator-toggle) {
     visibility: hidden;

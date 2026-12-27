@@ -1,7 +1,7 @@
 import './Ruins.css'
 import bundledRuins from '../../../external/ruins.json';
 
-import { MdClear, MdReplay, MdRefresh, MdSave, MdCastle } from 'react-icons/md'
+import { MdClear, MdReplay, MdRefresh, MdSave } from 'react-icons/md'
 import { Popup } from '../Popup/Popup';
 import { RuinName } from '../RuinName/RuinName';
 import { ProgressOverlay } from '../ProgressOverlay/ProgressOverlay';
@@ -49,7 +49,6 @@ interface Props {}
 interface State {
     overlay: boolean;
     ruins: RuinsSection[];
-    fetching: boolean;
     result: RuinResult[];
     name: string;
     savedId?: string;
@@ -64,7 +63,6 @@ export class Ruins extends Component<Props, State> {
         this.state = {
             overlay: false,
             ruins: bundledRuins,
-            fetching: false,
             result: [], name: "", status: "", busy: false, savePopup: false
         }
     }
@@ -72,21 +70,30 @@ export class Ruins extends Component<Props, State> {
     static contextType = NavigatorContext;
     private mounted = false;
 
-    async componentDidMount(): Promise<void> {
+    private tablesReady: Promise<void> = Promise.resolve();
+
+    componentDidMount() {
         this.mounted = true;
+        this.tablesReady = this.refreshTables();
         const saved = takeRuinForEditing();
         if (saved) {
+            // Editing an existing ruin must never reroll its stored results.
             this.setState({result: copyResults(saved.results), name: saved.name, savedId: saved.id});
+        } else {
+            // Entering from the collection's plus button starts a new draft immediately.
+            void this.generateRuin();
         }
-        this.setState({fetching: true});
+    }
+
+    /** Fetch the current tables, keeping the bundled copy available offline. */
+    private async refreshTables() {
         try {
-            const ruins = await this.fetchRuinsFile(); 
-            this.setState({ruins: ruins});
+            const ruins = await this.fetchRuinsFile();
+            if (this.mounted && Array.isArray(ruins) && ruins.some(section => section.type === ROLL_TYPE.MAIN)) {
+                this.setState({ruins});
+            }
         } catch (error) {
             console.error(error);
-            // The bundled copy keeps generation available offline.
-        } finally {
-            this.setState({fetching: false});
         }
     }
 
@@ -109,8 +116,8 @@ export class Ruins extends Component<Props, State> {
     }
 
     discardRuin() {
-        this.setState({result: [], name: "", savedId: undefined, status: "", savePopup: false});
-        this.removeExtraButtons();
+        // The collection is the only landing page for the ruin tool.
+        this.context.large?.current?.navigateTo('saved-ruins');
     }
 
     removeExtraButtons() {
@@ -142,7 +149,8 @@ export class Ruins extends Component<Props, State> {
 
     async generateRuin() {
         if (this.state.busy || this.state.overlay) return;
-        this.setState({overlay: true});
+        const startedAt = Date.now();
+        this.setState({overlay: true, status: ""});
         try {
             if (!this.state.name) {
                 let name = "Ruin #1";
@@ -151,25 +159,20 @@ export class Ruins extends Component<Props, State> {
                 if (!this.mounted) return;
                 this.setState({name});
             }
-            if (this.state.ruins.length > 0) {
+            // Let the existing five-second animation cover the initial table fetch.
+            // If the request fails, refreshTables retains the bundled data.
+            await this.tablesReady;
+            if (!this.mounted) return;
+            if (this.state.ruins.length) {
                 this.processRuins();
             } else {
-                let retries = 10;
-                while (retries > 0 && this.state.fetching) {
-                    retries--;
-                    await this.delay(5000);
-                }
-                if (this.state.ruins.length > 0) {
-                    this.processRuins();
-                } else {
-                    console.error("Could not fetch ruins file.");
-                    this.setState({fetching: false});
-                }
+                this.setState({status: "Could not load ruin tables."});
             }
         } catch (error) {
             console.error(error);
+            if (this.mounted) this.setState({status: "Could not generate the ruin."});
         } finally {
-            await this.delay(5000);
+            await this.delay(Math.max(0, 5000 - (Date.now() - startedAt)));
             if (this.mounted) this.setState({overlay: false});
         }
     }
@@ -330,11 +333,10 @@ export class Ruins extends Component<Props, State> {
         return (
             <div class={"ruins background-blur bellefair-regular"}>
                 <ProgressOverlay visible={this.state.overlay} />
-                <div hidden={this.state.result.length > 0 || this.state.overlay} class={"text"}>
-                    <h1><MdCastle/></h1>
-                    <button class={"generate-button bellefair-regular"} onClick={() => this.generateRuin()}>Generate Ruin</button>
-                    {this.state.status && <p role="status">{this.state.status}</p>}
-                </div>
+                {!this.state.result.length && !this.state.overlay && this.state.status && <div class="ruin-generation-error">
+                    <p role="status">{this.state.status}</p>
+                    <button onClick={() => this.discardRuin()}>Back to saved ruins</button>
+                </div>}
                 <div hidden={this.state.result.length === 0 || this.state.overlay} class={"scrollable"}>
                     <div class="ruin-actions">
                         <RuinName name={this.state.name} disabled={this.state.busy} onRename={name => this.setState({name, status: ""})} />
