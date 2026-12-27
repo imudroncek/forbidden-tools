@@ -27,7 +27,7 @@ The same syntax is used by a table's `dice` and an additional roll's `count`.
 | `2D6+3` | Two six-sided dice summed, then add 3 |
 | `D6-1` | One six-sided die minus 1 |
 
-Syntax: optional positive number of dice, uppercase D, number of sides (at least two), optional single integer addition or subtraction. D66 is reserved for its special interpretation; multiple dice with D66 notation (e.g. 2D66) are not defined. There is no whitespace or general arithmetic evaluation.
+Syntax: optional positive number of dice, uppercase D, number of sides (at least two), optional single integer addition or subtraction. D66 is reserved for its special interpretation; a leading dice count (including 1D66 or 2D66) is not allowed. There is no whitespace or general arithmetic evaluation.
 
 A count may instead be a non-negative integer. A random count is rolled once per reference, and its result is the number of independent table evaluations. Zero skips the reference. Count expressions that could produce a negative result must be rejected during semantic validation; they must not be silently clamped.
 
@@ -42,4 +42,17 @@ A future semantic validator must ensure that:
 - Count expressions never evaluate below zero.
 - Unreachable tables and recursive references are reported. Recursive references are legal; generation must enforce limits on nesting and total evaluations.
 
-The parser, semantic validator, generator implementation and data migration are intentionally outside this schema-only change.
+## Dice parser
+
+The shared TypeScript module `src/common/dice.ts` implements this syntax independently of the generator and UI.
+
+- `parseDiceExpression("2D6+3")` returns the parsed dice parameters and inclusive bounds (5–15).
+- `rollDice("D66")` evaluates an expression.
+- `rollCount("D6-1")` returns a count from 0 to 5; fixed integer counts consume no randomness.
+- `isPossibleDiceResult(parsedExpression, result)` checks whether a value is reachable, including the gaps in D66.
+
+The parser rejects unsafe integers and expressions containing more than 10,000 individual dice. These are execution safeguards in addition to the JSON Schema syntax. Negative dice results are allowed in general, but not in counts: a count expression with any possible negative result is rejected before rolling. Generation must separately limit recursion and total table evaluations.
+
+Use `npm test` (Node.js 22.18 or newer, which supports TypeScript type stripping) to run the dice parser tests. No additional testing dependency is required.
+
+The parser is implemented, but the semantic validator, new generator implementation and data migration are still pending.
