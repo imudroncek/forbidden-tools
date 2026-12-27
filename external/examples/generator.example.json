@@ -1,0 +1,126 @@
+{
+  "$schema": "../generator.schema.json",
+  "schemaVersion": 1,
+  "id": "outpost",
+  "name": "Outpost Generator",
+  "tables": [
+    {
+      "id": "outpost-size",
+      "type": "MAIN",
+      "description": "Size of the outpost",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 2
+          },
+          "text": "Small",
+          "additionalRolls": [
+            {
+              "tableId": "room",
+              "count": "D6"
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 3,
+            "to": 5
+          },
+          "text": "Medium",
+          "additionalRolls": [
+            {
+              "tableId": "room",
+              "count": "2D6+1"
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 6,
+            "to": 6
+          },
+          "text": "Large",
+          "additionalRolls": [
+            {
+              "tableId": "room",
+              "count": "4D6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "room",
+      "type": "GROUP",
+      "description": "Room {index}",
+      "additionalRolls": [
+        {
+          "tableId": "room-type",
+          "count": 1
+        },
+        {
+          "tableId": "room-feature",
+          "count": "D6-1",
+          "showDescription": true
+        }
+      ]
+    },
+    {
+      "id": "room-type",
+      "type": "SUB",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 3
+          },
+          "text": "Storage room"
+        },
+        {
+          "roll": {
+            "from": 4,
+            "to": 6
+          },
+          "text": "Meeting room"
+        }
+      ]
+    },
+    {
+      "id": "room-feature",
+      "type": "SUB",
+      "description": "Feature",
+      "dice": "D66",
+      "entries": [
+        {
+          "roll": {
+            "from": 11,
+            "to": 36
+          },
+          "text": "A broken lantern"
+        },
+        {
+          "roll": {
+            "from": 41,
+            "to": 65
+          },
+          "text": "A dusty shelf"
+        },
+        {
+          "roll": {
+            "from": 66,
+            "to": 66
+          },
+          "additionalRolls": [
+            {
+              "tableId": "room-feature",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
