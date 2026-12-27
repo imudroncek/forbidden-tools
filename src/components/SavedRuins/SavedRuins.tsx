@@ -1,7 +1,8 @@
 import { Component, createRef } from 'preact';
-import { MdArrowBack, MdImage, MdEdit, MdDescription, MdCastle, MdAdd, MdUpload, MdDownload, MdDeleteOutline, MdAddPhotoAlternate } from 'react-icons/md';
+import { MdArrowBack, MdImage, MdEdit, MdDescription, MdCastle, MdAdd, MdUpload, MdDownload, MdDeleteOutline, MdAddPhotoAlternate, MdClose } from 'react-icons/md';
 import { Popup } from '../Popup/Popup';
 import { RuinName } from '../RuinName/RuinName';
+import { RuinLayout, RuinResultCard } from '../RuinLayout/RuinLayout';
 import { NavigatorContext } from '../Navigator/Context/NavigatorContext';
 import { Navigator } from '../Navigator/Navigator';
 import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
@@ -11,7 +12,7 @@ import { createRuinPrompt, copyRuinPrompt } from '../../common/ruinPrompt';
 import './SavedRuins.css';
 
 /** Creates an image URL only while its card is mounted. */
-class RuinImage extends Component<{image?: Blob; name: string}, {url: string}> {
+class RuinImage extends Component<{image?: Blob; name: string; eager?: boolean; onDimensions?: (width: number, height: number) => void}, {url: string}> {
     state = {url: ''};
     componentDidMount() { this.updateUrl(); }
     componentDidUpdate(previous: Readonly<{image?: Blob; name: string}>) {
@@ -23,11 +24,32 @@ class RuinImage extends Component<{image?: Blob; name: string}, {url: string}> {
         this.setState({url: this.props.image ? URL.createObjectURL(this.props.image) : ''});
     }
     render() {
-        return this.state.url ? <img src={this.state.url} alt={this.props.name} loading="lazy" /> : <MdImage aria-label="No illustration" />;
+        return this.state.url ? <img src={this.state.url} alt={this.props.name} loading={this.props.eager ? "eager" : "lazy"}
+            onLoad={event => this.props.onDimensions?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} /> : <MdImage aria-label="No illustration" />;
     }
 }
 
-type PopupType = 'prompt' | 'upload' | 'import' | 'delete';
+/** Full-viewport modal. A wide image rotates on portrait screens to use the longer edge. */
+class RuinImageViewer extends Component<{image: Blob; name: string; onClose: () => void}, {wide: boolean}> {
+    state = {wide: true};
+    private dialog = createRef<HTMLDialogElement>();
+
+    componentDidMount() { this.dialog.current?.showModal(); }
+    componentWillUnmount() { this.dialog.current?.close(); }
+
+    render() {
+        return <dialog ref={this.dialog} class={`ruin-image-viewer${this.state.wide ? ' viewer-image-wide' : ''}`}
+            aria-label={`Full-screen illustration of ${this.props.name}`}
+            onCancel={event => {event.preventDefault(); this.props.onClose();}}>
+            <RuinImage image={this.props.image} name={this.props.name} eager
+                onDimensions={(width, height) => this.setState({wide: width >= height})} />
+            <button type="button" class="icon-button viewer-close" aria-label="Close illustration" title="Close illustration"
+                onClick={this.props.onClose}><MdClose /></button>
+        </dialog>;
+    }
+}
+
+type PopupType = 'prompt' | 'upload' | 'import' | 'delete' | 'image';
 
 interface State {
     ruins: SavedRuin[];
@@ -43,7 +65,7 @@ interface State {
 export class SavedRuins extends Component<{}, State> {
     static contextType = NavigatorContext;
     state: State = {ruins: [], loading: true, busy: false, status: '', popupStatus: ''};
-    private page = createRef<HTMLDivElement>();
+    private list = createRef<HTMLElement>();
     private listScroll = 0;
 
     async componentDidMount() {
@@ -54,8 +76,8 @@ export class SavedRuins extends Component<{}, State> {
         if (previousState.selected !== this.state.selected || previousState.busy !== this.state.busy) {
             this.updateContextualActions();
         }
-        if (previousState.selected !== this.state.selected && this.page.current) {
-            this.page.current.scrollTop = this.state.selected ? 0 : this.listScroll;
+        if (previousState.selected && !this.state.selected && this.list.current) {
+            this.list.current.scrollTop = this.listScroll;
         }
     }
 
@@ -131,7 +153,7 @@ export class SavedRuins extends Component<{}, State> {
     }
 
     private select(ruin: SavedRuin) {
-        this.listScroll = this.page.current?.scrollTop ?? 0;
+        this.listScroll = this.list.current?.scrollTop ?? 0;
         this.setState({selected: ruin.id, status: ''});
     }
 
@@ -165,6 +187,9 @@ export class SavedRuins extends Component<{}, State> {
     private renderPopup(ruin?: SavedRuin) {
         const {popup, busy, file, popupStatus} = this.state;
         if (!popup) return null;
+        if (popup === 'image') return ruin?.illustration
+            ? <RuinImageViewer image={ruin.illustration} name={ruin.name} onClose={this.closePopup} />
+            : null;
         if (popup === 'prompt' && ruin) return <Popup title="Image prompt" onClose={this.closePopup}>
             <textarea readOnly aria-label="Image prompt" rows={8} value={createRuinPrompt(ruin.results)} />
             {popupStatus && <p role="status">{popupStatus}</p>}
@@ -208,34 +233,36 @@ export class SavedRuins extends Component<{}, State> {
 
     private renderDetail(ruin: SavedRuin) {
         const uploadLabel = ruin.illustration ? 'Replace illustration' : 'Upload illustration';
-        return <section class="saved-ruin-detail">
-            <RuinName name={ruin.name} disabled={this.state.busy} onRename={async name => {
-                if (!await this.update(ruin, {name}, 'Name saved.')) throw new Error('Could not rename the ruin.');
-            }} />
-            <div class="saved-ruin-illustration">
-                <RuinImage image={ruin.illustration} name={ruin.name} />
+        return <RuinLayout
+            header={<>
+                <RuinName name={ruin.name} disabled={this.state.busy} onRename={async name => {
+                    if (!await this.update(ruin, {name}, 'Name saved.')) throw new Error('Could not rename the ruin.');
+                }} />
+                {this.state.status && <p role="status">{this.state.status}</p>}
+            </>}
+            illustration={<div class="saved-ruin-illustration">
+                {ruin.illustration ? <button class="illustration-preview" type="button" title="View full-screen illustration"
+                    aria-label="View full-screen illustration" onClick={() => this.openPopup('image')}>
+                    <RuinImage image={ruin.illustration} name={ruin.name} />
+                </button> : <MdImage aria-label="No illustration" />}
                 <div class="illustration-actions">
                     <button class="icon-button" title={uploadLabel} aria-label={uploadLabel} disabled={this.state.busy}
                         onClick={() => this.openPopup('upload')}><MdAddPhotoAlternate /></button>
                     {ruin.illustration && <button class="icon-button" title="Remove illustration" aria-label="Remove illustration"
                         disabled={this.state.busy} onClick={() => void this.update(ruin, {illustration: undefined}, 'Illustration removed.')}><MdDeleteOutline /></button>}
                 </div>
-            </div>
-            <div class="saved-ruin-results">
-                {ruin.results.map((result, index) => <article key={index}>
-                    <h3>{result.title}</h3>
-                    {result.detail.map((detail, i) => <p key={i}>{detail}</p>)}
-                </article>)}
-            </div>
-        </section>;
+            </div>}
+            properties={ruin.results.filter(result => result.kind === 'property').map((result, index) =>
+                <RuinResultCard key={index} result={result} />)}
+            buildings={ruin.results.filter(result => result.kind === 'building').map((result, index) =>
+                <RuinResultCard key={index} result={result} />)} />;
     }
 
     render() {
         const selected = this.selectedRuin;
-        return <div ref={this.page} class="saved-ruins background-blur bellefair-regular">
-            <main aria-label="Saved ruins">
+        return <div class="saved-ruins background-blur bellefair-regular">
+            {selected ? this.renderDetail(selected) : <main ref={this.list} class="ruin-page-scroll saved-ruin-list-page" aria-label="Saved ruins">
                 {this.state.status && <p role="status" class="saved-ruin-status">{this.state.status}</p>}
-                {selected ? this.renderDetail(selected) : <>
                     {this.state.loading ? <p>Loading saved ruins…</p> : this.state.ruins.length === 0 ?
                         <p>No saved ruins yet.</p> :
                         <div class="saved-ruin-list">
@@ -250,9 +277,8 @@ export class SavedRuins extends Component<{}, State> {
                         <button class="icon-button" title="Import backup" aria-label="Import backup" disabled={this.state.busy}
                             onClick={() => this.openPopup('import')}><MdUpload /></button>
                     </div>
-                </>}
-                {this.renderPopup(selected)}
-            </main>
+            </main>}
+            {this.renderPopup(selected)}
         </div>;
     }
 }
