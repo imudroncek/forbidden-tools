@@ -1,6 +1,6 @@
 # Generator data format (version 1)
 
-This is the proposed generic data contract. The current ruins generator still uses its existing format; this schema is not yet loaded by the application.
+This is the generic data contract used by the ruin generator. The application validates data against this schema before using it.
 
 Open [the example](examples/generator.example.json) for a complete small generator. Its `$schema` property lets supporting editors validate and autocomplete the JSON.
 
@@ -81,8 +81,8 @@ The engine permits legal recursion, but limits each run to **64 nested table inv
 ## Ruin data migration
 
 The migrated generator is [ruins.v1.json](ruins.v1.json). The original
-[ruins.json](ruins.json) remains unchanged for the existing deployed clients
-and the current UI until integration is complete.
+[ruins.json](ruins.json) remains unchanged for older deployed clients that
+still fetch the legacy format.
 
 All 18 original tables and 134 existing result entries are retained, with
 descriptive IDs and their original roll ranges, text and reference counts.
@@ -124,11 +124,21 @@ unnamed tables.
 | 16 | former-residents |
 | 17 | goods-type |
 
-The additional `building` GROUP has no legacy table ID. The old UI used ID 6
-for building cards; that compatibility mapping must be kept during integration
-so saved ruins and illustration prompts remain functional.
+The additional `building` GROUP has no legacy table ID. The compatibility
+adapter keeps ID 6 for building cards, so saved ruins, backup files and
+illustration prompts retain their original format.
 
 Use `npm test` to run the parser, validator, engine and migration tests.
 The migration tests compare the new format against the legacy table data
 and compare 250 deterministic generations, including their dice consumption.
-Structural validation of fetched JSON and integration with the live UI remain pending.
+
+## Application integration
+
+- `readGeneratorData(value)` in `src/common/generatorData.ts` checks unknown JSON with Ajv against the bundled JSON Schema, then checks the semantic rules. It never trusts a schema supplied by the remote data.
+- `src/common/ruinGenerator.ts` adapts generic sections to the existing numerical IDs and saved card format. The generic engine has no ruin-specific logic. The current editor expects the original five property IDs and the building GROUP, with one possible building reference per size entry and no inherited group label. A different generator or an incompatible structure is rejected rather than corrupting an existing ruin.
+- The new application fetches `external/ruins.v1.json` with a five-second timeout. A validated copy is bundled into the application for offline use. Invalid remote data, unsupported schema versions and network failures leave that bundled copy available.
+- The editor uses `generateRuinResults(data)` and `rerollRuinResult(data, results, index)`. A property reroll changes only that property; a size reroll also replaces its building list. Rerolling a building keeps its number and the other stored results. Existing snapshots are not automatically regenerated.
+- An execution failure leaves existing card text untouched. No changes were made to IndexedDB or the backup format.
+
+The integration tests exercise structural/semantic validation, remote failure
+fallback, the saved result format, illustration prompts and all card reroll modes.
