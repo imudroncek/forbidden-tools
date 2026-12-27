@@ -1,0 +1,1214 @@
+{
+  "$schema": "./generator.schema.json",
+  "schemaVersion": 1,
+  "id": "ruins",
+  "name": "Ruin Generator",
+  "tables": [
+    {
+      "id": "ruin-discovery",
+      "type": "MAIN",
+      "description": "How has the ruin been uncovered.",
+      "dice": "D66",
+      "entries": [
+        {
+          "roll": {
+            "from": 11,
+            "to": 26
+          },
+          "text": "Snow covering the ruins has been blown away."
+        },
+        {
+          "roll": {
+            "from": 31,
+            "to": 33
+          },
+          "text": "No result defined in the source table (31–33)."
+        },
+        {
+          "roll": {
+            "from": 34,
+            "to": 46
+          },
+          "text": "The ice has shifted."
+        },
+        {
+          "roll": {
+            "from": 51,
+            "to": 53
+          },
+          "text": "Treasure hunters have excavated the ruin."
+        },
+        {
+          "roll": {
+            "from": 54,
+            "to": 56
+          },
+          "text": "Hot steam has risen from underground and opened a fissure."
+        },
+        {
+          "roll": {
+            "from": 61,
+            "to": 65
+          },
+          "text": "A monster has awakened in the ruin and broken out."
+        },
+        {
+          "roll": {
+            "from": 66,
+            "to": 66
+          },
+          "text": "A falling star has created a crater where the ruin lies."
+        }
+      ]
+    },
+    {
+      "id": "time-since-discovery",
+      "type": "MAIN",
+      "description": "How long has the ruin been uncovered.",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 1
+          },
+          "text": "Since the curse fell."
+        },
+        {
+          "roll": {
+            "from": 2,
+            "to": 2
+          },
+          "text": "A couple of thousand years."
+        },
+        {
+          "roll": {
+            "from": 3,
+            "to": 3
+          },
+          "text": "A couple of hundred years."
+        },
+        {
+          "roll": {
+            "from": 4,
+            "to": 5
+          },
+          "text": "A few years."
+        },
+        {
+          "roll": {
+            "from": 6,
+            "to": 6
+          },
+          "text": "Just a couple of weeks."
+        }
+      ]
+    },
+    {
+      "id": "original-purpose",
+      "type": "MAIN",
+      "description": "Original purpose.",
+      "dice": "D66",
+      "entries": [
+        {
+          "roll": {
+            "from": 11,
+            "to": 16
+          },
+          "text": "Settlement"
+        },
+        {
+          "roll": {
+            "from": 21,
+            "to": 26
+          },
+          "text": "Trade"
+        },
+        {
+          "roll": {
+            "from": 31,
+            "to": 36
+          },
+          "text": "Outpost"
+        },
+        {
+          "roll": {
+            "from": 41,
+            "to": 46
+          },
+          "text": "Stronghold"
+        },
+        {
+          "roll": {
+            "from": 51,
+            "to": 53
+          },
+          "text": "Education"
+        },
+        {
+          "roll": {
+            "from": 54,
+            "to": 56
+          },
+          "text": "Temple"
+        },
+        {
+          "roll": {
+            "from": 61,
+            "to": 63
+          },
+          "text": "Lair of a Monster"
+        },
+        {
+          "roll": {
+            "from": 64,
+            "to": 66
+          },
+          "text": "Grave"
+        }
+      ]
+    },
+    {
+      "id": "inhabitants",
+      "type": "SUB",
+      "description": "Inhabitants of the ruin.",
+      "dice": "D66",
+      "entries": [
+        {
+          "roll": {
+            "from": 11,
+            "to": 24
+          },
+          "text": "Uninhabited"
+        },
+        {
+          "roll": {
+            "from": 25,
+            "to": 26
+          },
+          "text": "Hunter"
+        },
+        {
+          "roll": {
+            "from": 31,
+            "to": 32
+          },
+          "text": "Hermit"
+        },
+        {
+          "roll": {
+            "from": 33,
+            "to": 34
+          },
+          "text": "Outlaws"
+        },
+        {
+          "roll": {
+            "from": 35,
+            "to": 36
+          },
+          "text": "Wolfkin"
+        },
+        {
+          "roll": {
+            "from": 41,
+            "to": 42
+          },
+          "text": "Peddler"
+        },
+        {
+          "roll": {
+            "from": 43,
+            "to": 44
+          },
+          "text": "Dwarves"
+        },
+        {
+          "roll": {
+            "from": 45,
+            "to": 46
+          },
+          "text": "Treasure Hunters"
+        },
+        {
+          "roll": {
+            "from": 51,
+            "to": 51
+          },
+          "text": "Ghouls"
+        },
+        {
+          "roll": {
+            "from": 52,
+            "to": 52
+          },
+          "text": "Abyss Worm"
+        },
+        {
+          "roll": {
+            "from": 53,
+            "to": 53
+          },
+          "text": "Nanuik"
+        },
+        {
+          "roll": {
+            "from": 54,
+            "to": 54
+          },
+          "text": "Misgrown"
+        },
+        {
+          "roll": {
+            "from": 55,
+            "to": 55
+          },
+          "text": "Awakened Winter Elf"
+        },
+        {
+          "roll": {
+            "from": 56,
+            "to": 56
+          },
+          "text": "Stone Ravens"
+        },
+        {
+          "roll": {
+            "from": 61,
+            "to": 61
+          },
+          "text": "Drakewyrm"
+        },
+        {
+          "roll": {
+            "from": 62,
+            "to": 62
+          },
+          "text": "Demon"
+        },
+        {
+          "roll": {
+            "from": 63,
+            "to": 63
+          },
+          "text": "Wendigo"
+        },
+        {
+          "roll": {
+            "from": 64,
+            "to": 64
+          },
+          "text": "Frost dragon"
+        },
+        {
+          "roll": {
+            "from": 65,
+            "to": 65
+          },
+          "additionalRolls": [
+            {
+              "tableId": "inhabitants",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 66,
+            "to": 66
+          },
+          "additionalRolls": [
+            {
+              "tableId": "inhabitants",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ruin-peculiarities",
+      "type": "MAIN",
+      "description": "Pecularities in the ruin.",
+      "dice": "D66",
+      "entries": [
+        {
+          "roll": {
+            "from": 11,
+            "to": 11
+          },
+          "text": "The floor is covered by corpses of fallen treasure hunters.",
+          "additionalRolls": [
+            {
+              "tableId": "treasure-hunter-deaths",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 12,
+            "to": 12
+          },
+          "text": "Several broken treasure chests are found in the ruin."
+        },
+        {
+          "roll": {
+            "from": 13,
+            "to": 13
+          },
+          "text": "The walls of the ruin are intact. In some places even parts of the roof remain."
+        },
+        {
+          "roll": {
+            "from": 14,
+            "to": 14
+          },
+          "text": "A thick layer of black ash covers the floor or the ground in the ruin."
+        },
+        {
+          "roll": {
+            "from": 15,
+            "to": 15
+          },
+          "text": "The floor is made from stone polished to be as reflective as a mirror."
+        },
+        {
+          "roll": {
+            "from": 16,
+            "to": 16
+          },
+          "text": "The building stinks of decay."
+        },
+        {
+          "roll": {
+            "from": 21,
+            "to": 21
+          },
+          "text": "A beautiful stone basin contains ice-cold water that through lingering magic remains unfrozen."
+        },
+        {
+          "roll": {
+            "from": 22,
+            "to": 22
+          },
+          "text": "All buildings in the ruin are draped by a cold and damp mist."
+        },
+        {
+          "roll": {
+            "from": 23,
+            "to": 23
+          },
+          "text": "A gate to a hidden ICE CAVE lacking other entrances."
+        },
+        {
+          "roll": {
+            "from": 24,
+            "to": 24
+          },
+          "text": "The ruins are unstable and risk falling apart. The PCs must make a STEALTH roll to avoid triggering a collapse. A collapse inflicts an attack with six Base Dice and Weapon Damage 2 (blunt force) against all PCs."
+        },
+        {
+          "roll": {
+            "from": 25,
+            "to": 25
+          },
+          "text": "The floor is a mosaic that shows an alien night sky filled with stars. A LORE roll reveals that this might be what the night sky looked like several thousand years ago."
+        },
+        {
+          "roll": {
+            "from": 26,
+            "to": 26
+          },
+          "text": "The floor is covered in snow roses, unique to the Bitter Reach. The flower has sharp thorns and is very fragile. With a SURVIVAL roll, the PCs can gather D6 flowers that can be sold for 2D6 silver each."
+        },
+        {
+          "roll": {
+            "from": 31,
+            "to": 31
+          },
+          "text": "The PCs feel observed. Redrunners watch the ruins from afar. A SCOUTING roll detects them. If approached, the Redrunners leave."
+        },
+        {
+          "roll": {
+            "from": 32,
+            "to": 32
+          },
+          "text": "The walls are covered by a mosaic that shows the winter elves kneeling in front of immense, transparent worm creatures who live among the stars."
+        },
+        {
+          "roll": {
+            "from": 33,
+            "to": 33
+          },
+          "text": "An ice sculpture that depicts the PCs' latest feats. The effigy has been created by an Ice Giant who then wandered off."
+        },
+        {
+          "roll": {
+            "from": 34,
+            "to": 34
+          },
+          "text": "A crack in the floor leads down to an ICE CAVE."
+        },
+        {
+          "roll": {
+            "from": 35,
+            "to": 35
+          },
+          "text": "Skulls of various kin are stacked outside the ruin as a warning."
+        },
+        {
+          "roll": {
+            "from": 36,
+            "to": 36
+          },
+          "text": "An abandoned campfire still burns. There is no trace of the one who built it."
+        },
+        {
+          "roll": {
+            "from": 41,
+            "to": 41
+          },
+          "text": "The ruins have served as a camp for treasure hunters who have plundered as much as they can. They have left heaps of trash and broken vessels and tools."
+        },
+        {
+          "roll": {
+            "from": 42,
+            "to": 42
+          },
+          "text": "Each night the building and its former inhabitants reappear in ghostly form, acting out a completely normal day from before the curse."
+        },
+        {
+          "roll": {
+            "from": 43,
+            "to": 43
+          },
+          "text": "A pack of wolves have their den close to the ruins. The PCs can see their tracks and hear them howl. The wolves avoid the buildings but if the PCs are careless, they may attract their attention as they leave the ruins."
+        },
+        {
+          "roll": {
+            "from": 44,
+            "to": 44
+          },
+          "text": "Mystical symbols on the walls and the floor create a magical aura. All magic costs one less Willpower Point than normal (at least one)."
+        },
+        {
+          "roll": {
+            "from": 45,
+            "to": 45
+          },
+          "text": "A terrible ritual involving human sacrifice has been performed in the ruins.",
+          "additionalRolls": [
+            {
+              "tableId": "ritual-age",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 46,
+            "to": 46
+          },
+          "text": "Lava bubbles up through fissures in the ground."
+        },
+        {
+          "roll": {
+            "from": 51,
+            "to": 51
+          },
+          "text": "A blizzard blows in over the ruins. The PCs must all roll against COLD (page 111 in the Player's Handbook). They must seek shelter until the storm has passed."
+        },
+        {
+          "roll": {
+            "from": 52,
+            "to": 52
+          },
+          "text": "Sometimes sounds from life before the curse are heard as whispers on the wind."
+        },
+        {
+          "roll": {
+            "from": 53,
+            "to": 53
+          },
+          "text": "At night, a single star lights the ruins. This mystical star can only be seen from this very spot. It is said that this was the star the winter elves came from thousands of years ago. All who rest here for a night receive a Willpower Point. If the PCs rest here a second night, they are haunted by visions of slithering worms and falling stars. Anyone who rests here a third night hears voices from the past that jabber forbidden knowledge. The victim suffers a fear attack with five Base Dice and receives a legend. Anyone who dares rest a fourth night or more in the ruins only receive a good night's sleep. This sequence of events resets each full moon."
+        },
+        {
+          "roll": {
+            "from": 54,
+            "to": 54
+          },
+          "text": "The walls are covered with symbols painted in animal blood. Who has painted them?",
+          "additionalRolls": [
+            {
+              "tableId": "blood-symbol-authors",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 55,
+            "to": 55
+          },
+          "text": "D6 mummified winter elves lie where they fell as the curse razed their kingdom."
+        },
+        {
+          "roll": {
+            "from": 56,
+            "to": 56
+          },
+          "text": "Poisonous gas seeps through cracks in the floor from the underground. Anyone who remains in the building for longer than D6 turns suffers the effects of lethal poison, Potency 6."
+        },
+        {
+          "roll": {
+            "from": 61,
+            "to": 61
+          },
+          "text": "The walls are covered with black soot."
+        },
+        {
+          "roll": {
+            "from": 62,
+            "to": 62
+          },
+          "text": "A well containing pitch black water. These wells acted as the Winter King's way of communicating with his subjects and still some of this magical energy. If a PC peers into the water and makes an INSIGHT roll, they can sense the Winter King in his throne room. If the water is removed from the well, it loses its magical power."
+        },
+        {
+          "roll": {
+            "from": 63,
+            "to": 63
+          },
+          "text": "An injured monster has sought shelter and then died in the ruins.",
+          "additionalRolls": [
+            {
+              "tableId": "monster-remains",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 64,
+            "to": 64
+          },
+          "text": "Treasure hunters rummage through the ruins.",
+          "additionalRolls": [
+            {
+              "tableId": "ruin-peculiarities",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 65,
+            "to": 65
+          },
+          "additionalRolls": [
+            {
+              "tableId": "ruin-peculiarities",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 66,
+            "to": 66
+          },
+          "additionalRolls": [
+            {
+              "tableId": "ruin-peculiarities",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ruin-size",
+      "type": "MAIN",
+      "description": "Size of the ruin.",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 2
+          },
+          "text": "Small",
+          "additionalRolls": [
+            {
+              "tableId": "building",
+              "count": "D6"
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 3,
+            "to": 5
+          },
+          "text": "Medium",
+          "additionalRolls": [
+            {
+              "tableId": "building",
+              "count": "2D6"
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 6,
+            "to": 6
+          },
+          "text": "Large",
+          "additionalRolls": [
+            {
+              "tableId": "building",
+              "count": "4D6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "building",
+      "type": "GROUP",
+      "description": "Building {index}",
+      "additionalRolls": [
+        {
+          "tableId": "building-type",
+          "count": 1
+        },
+        {
+          "tableId": "building-entrances",
+          "count": 1,
+          "showDescription": true
+        },
+        {
+          "tableId": "building-threats",
+          "count": 1,
+          "showDescription": true
+        }
+      ]
+    },
+    {
+      "id": "building-type",
+      "type": "SUB",
+      "description": "Buildings of the ruin.",
+      "dice": "D66",
+      "entries": [
+        {
+          "roll": {
+            "from": 11,
+            "to": 13
+          },
+          "text": "Dwelling - Chance of a find: 6+. Roll once on the table for SIMPLE FINDS IN THE LAIR.",
+          "additionalRolls": [
+            {
+              "tableId": "former-residents",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 14,
+            "to": 16
+          },
+          "text": "Prison - The winter elves were a cruel people who enslaved and oppressed others. Their prisons were often filled to the brim. Chance of a find: 6+. Roll once on the table for SIMPLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 21,
+            "to": 23
+          },
+          "text": "Forge - The winter elves forged exquisite weapons and armor. In the forges, their master blacksmiths used slaves to perform the toughest jobs. Chance of a find: 5+. Roll 1D3 times on the table for SIMPLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 24,
+            "to": 26
+          },
+          "text": "Store - The winter elves' stores sold wares from all around the kingdom and elsewhere. The stalls that the winter elves themselves frequented only held luxury goods. They left the purchasing of trade goods to their slaves. Chance of a find: 3+. For trade goods, roll D3 times on the table for SIMPLE FINDS IN THE LAIR. For luxury goods, roll D3 times on the table for VALUABLE FINDS IN THE LAIR.",
+          "additionalRolls": [
+            {
+              "tableId": "goods-type",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 31,
+            "to": 33
+          },
+          "text": "Artisans - The artisans among the winter elves created only beautiful and valuable items. In this building the artisan may have been a tailor, a silversmith, a mason or a painter. Chance of a find: 3+. Roll once on the table for VALUABLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 34,
+            "to": 36
+          },
+          "text": "Scholars - The pursuit of knowledge was central to the society of the winter elves. Superior knowledge created superior soldiers. Roll a D6. 1-2: library, 3-4: observatory, 5-6: alchemist's laboratory. Chance of a find: 4+. Roll once on the table for SIMPLE FINDS IN THE LAIR and once on the table for VALUABLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 41,
+            "to": 43
+          },
+          "text": "Tavern - Taverns were either simple mess halls for the slaves, or luxurious feast halls for the winter elves, where fine wines and exquisite food were served. Chance of a find: 5+. Roll twice on the table for SIMPLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 44,
+            "to": 46
+          },
+          "text": "Barracks - The soldiers of the winter elves were stationed across the kingdom. It was common to see patrolling warriors both in the cities and in the wilds outside. Chance of a find: 5+. Roll twice on the table for SIMPLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 51,
+            "to": 53
+          },
+          "text": "Watchtower - Placed in the outskirts of the cities and villages of the winter elves. They were often ten stories tall or more. Chance of a find: 6+. Roll once on the table for SIMPLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 54,
+            "to": 56
+          },
+          "text": "Arena - The winter elves derived great pleasure from visiting the arenas and watching slaves, captured enemies and great monsters fight to the death. Chance of a find: 6+. Roll once on the table for SIMPLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 61,
+            "to": 62
+          },
+          "text": "Stable or Boathouse - If the ruin is situated inland, it was a stable where the winter elves bred their warhorses. If the ruin is by the coast or a river, it was a port where the warships of the winter elves were stationed. Chance of a find: 5+. Roll twice on the table for SIMPLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 63,
+            "to": 64
+          },
+          "text": "Sorcerer's Tower - These were the most mystical buildings of the winter elves. The walls were decorated with magical symbols to bind the powerful energy that was used for experiments and for mystical rituals. When the curse fell much of this magical energy was dispersed and only the ruined tower remains. Chance of a find: 3+. Roll once on the table for SIMPLE FINDS IN THE LAIR and once on the table for VALUABLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 65,
+            "to": 65
+          },
+          "text": "Temple - The temples of the winter elves are adorned with stone statues, reliefs and images of their gods in many forms: immense worm creatures, humanoid creatures made up of worms, humanoids with worm heads or hands. They trample the infidels of various kin beneath their feet and spread death and destruction. Chance of a find: 5+. Roll twice on the table for VALUABLE FINDS IN THE LAIR."
+        },
+        {
+          "roll": {
+            "from": 66,
+            "to": 66
+          },
+          "text": "Treasury - All the taxes in the kingdom were gathered and stored in treasuries under heavy guard. The treasuries were emptied when they were full, and the riches were transported to the Palace of the Winter King. Many of these were empty when the curse fell, but not all… Chance of a find: 3+. Roll D3 times on the table for VALUABLE FINDS IN THE LAIR."
+        }
+      ]
+    },
+    {
+      "id": "building-entrances",
+      "type": "SUB",
+      "description": "Entrances to the building.",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 2
+          },
+          "text": "One"
+        },
+        {
+          "roll": {
+            "from": 3,
+            "to": 3
+          },
+          "text": "Two"
+        },
+        {
+          "roll": {
+            "from": 4,
+            "to": 4
+          },
+          "text": "Three"
+        },
+        {
+          "roll": {
+            "from": 5,
+            "to": 5
+          },
+          "text": "Four"
+        },
+        {
+          "roll": {
+            "from": 6,
+            "to": 6
+          },
+          "text": "None"
+        }
+      ]
+    },
+    {
+      "id": "building-threats",
+      "type": "SUB",
+      "description": "Threats in the building.",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 2
+          },
+          "text": "None - Chance of Find (D6) 5+"
+        },
+        {
+          "roll": {
+            "from": 3,
+            "to": 4
+          },
+          "text": "Creature - Chance of Find (D6) 4+ - See inhabitants",
+          "additionalRolls": [
+            {
+              "tableId": "inhabitants",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 5,
+            "to": 6
+          },
+          "text": "Trap - Chance of Find (D6) 3+ - See traps",
+          "additionalRolls": [
+            {
+              "tableId": "building-traps",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "building-traps",
+      "type": "SUB",
+      "description": "Trap in the building.",
+      "dice": "D66",
+      "entries": [
+        {
+          "roll": {
+            "from": 11,
+            "to": 16
+          },
+          "text": "Falling Door - Attack with five Base Dice, Weapon Damage 1 (blunt force). - First PC"
+        },
+        {
+          "roll": {
+            "from": 21,
+            "to": 23
+          },
+          "text": "Swinging hammer - Attack with six Base Dice, Weapon Damage 2 (blunt force). - First two PCs"
+        },
+        {
+          "roll": {
+            "from": 24,
+            "to": 26
+          },
+          "text": "Fungal spores - Hallucinogenic poison with Potency 6. - All"
+        },
+        {
+          "roll": {
+            "from": 31,
+            "to": 33
+          },
+          "text": "Visions of the elven civil war - Fear attack with six Base Dice. Anyone who suffers damage sees a vision of the Winter King on his throne. - All"
+        },
+        {
+          "roll": {
+            "from": 34,
+            "to": 36
+          },
+          "text": "Rolling boulder - Each PC must roll for Move to avoid, or suffer attack with eight Base Dice, Weapon Damage 1 (blunt force). - All"
+        },
+        {
+          "roll": {
+            "from": 41,
+            "to": 43
+          },
+          "text": "Poison arrows - Attack with seven Base Dice, Weapon Damage 1 (stab wound). Anyone hurt also suffers the effects of a lethal poison, Potency 6. - All"
+        },
+        {
+          "roll": {
+            "from": 44,
+            "to": 46
+          },
+          "text": "Spears from the walls - Attack with eight Base Dice, Weapon Damage 3 (stab wound). - All"
+        },
+        {
+          "roll": {
+            "from": 51,
+            "to": 53
+          },
+          "text": "Blades sweeping from the walls - Attack with seven Base Dice, Weapon Damage 2 (slash wound). - All"
+        },
+        {
+          "roll": {
+            "from": 54,
+            "to": 56
+          },
+          "text": "Skeletons attack - Undead from the elven civil war break free and attack. For attributes, see page 122 in the Gamemaster's Guide. - All"
+        },
+        {
+          "roll": {
+            "from": 61,
+            "to": 65
+          },
+          "text": "Floor collapse - Fall D6 meters. At the bottom, there are D3 skeletons. - All",
+          "additionalRolls": [
+            {
+              "tableId": "skeleton-condition",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "roll": {
+            "from": 66,
+            "to": 66
+          },
+          "additionalRolls": [
+            {
+              "tableId": "building-traps",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "treasure-hunter-deaths",
+      "type": "SUB",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 2
+          },
+          "text": "They have died fighting each other."
+        },
+        {
+          "roll": {
+            "from": 3,
+            "to": 3
+          },
+          "text": "They have been slain by orcs."
+        },
+        {
+          "roll": {
+            "from": 4,
+            "to": 4
+          },
+          "text": "Wolfkin have killed them."
+        },
+        {
+          "roll": {
+            "from": 5,
+            "to": 5
+          },
+          "text": "Misgrown have ambushed them."
+        },
+        {
+          "roll": {
+            "from": 6,
+            "to": 6
+          },
+          "text": "They have been slain by a monster."
+        }
+      ]
+    },
+    {
+      "id": "ritual-age",
+      "type": "SUB",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 4
+          },
+          "text": "Hundreds of years ago."
+        },
+        {
+          "roll": {
+            "from": 5,
+            "to": 6
+          },
+          "text": "Very recently."
+        }
+      ]
+    },
+    {
+      "id": "blood-symbol-authors",
+      "type": "SUB",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 2
+          },
+          "text": "Orcs"
+        },
+        {
+          "roll": {
+            "from": 3,
+            "to": 4
+          },
+          "text": "Wolfkin"
+        },
+        {
+          "roll": {
+            "from": 5,
+            "to": 6
+          },
+          "text": "Misgrown"
+        }
+      ]
+    },
+    {
+      "id": "monster-remains",
+      "type": "SUB",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 5
+          },
+          "text": "Only the skeleton remains."
+        },
+        {
+          "roll": {
+            "from": 6,
+            "to": 6
+          },
+          "text": "The body is intact, it happened not long ago."
+        }
+      ]
+    },
+    {
+      "id": "inhabitant-disposition",
+      "type": "SUB",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 4
+          },
+          "text": "Hostile, will attack as soon as they get the chance."
+        },
+        {
+          "roll": {
+            "from": 5,
+            "to": 6
+          },
+          "text": "Cautious but friendly."
+        }
+      ]
+    },
+    {
+      "id": "skeleton-condition",
+      "type": "SUB",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 3
+          },
+          "text": "The skeletons are dead."
+        },
+        {
+          "roll": {
+            "from": 4,
+            "to": 6
+          },
+          "text": "They are undead."
+        }
+      ]
+    },
+    {
+      "id": "former-residents",
+      "type": "SUB",
+      "description": "Who lived here",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 1
+          },
+          "text": "Slaves."
+        },
+        {
+          "roll": {
+            "from": 2,
+            "to": 3
+          },
+          "text": "Commoners."
+        },
+        {
+          "roll": {
+            "from": 4,
+            "to": 4
+          },
+          "text": "Priests."
+        },
+        {
+          "roll": {
+            "from": 5,
+            "to": 5
+          },
+          "text": "Nobility."
+        },
+        {
+          "roll": {
+            "from": 6,
+            "to": 6
+          },
+          "text": "Warriors."
+        }
+      ]
+    },
+    {
+      "id": "goods-type",
+      "type": "SUB",
+      "dice": "D6",
+      "entries": [
+        {
+          "roll": {
+            "from": 1,
+            "to": 4
+          },
+          "text": "Trade goods."
+        },
+        {
+          "roll": {
+            "from": 5,
+            "to": 6
+          },
+          "text": "Luxury goods."
+        }
+      ]
+    }
+  ]
+}
