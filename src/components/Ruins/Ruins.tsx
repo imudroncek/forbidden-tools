@@ -1,11 +1,15 @@
 import './Ruins.css'
+import bundledRuins from '../../../external/ruins.json';
 
-import { MdCastle, MdClear, MdReplay } from 'react-icons/md'
+import { MdCastle, MdClear, MdReplay, MdRefresh } from 'react-icons/md'
 import { ProgressOverlay } from '../ProgressOverlay/ProgressOverlay';
 import { Component, JSX } from 'preact';
 import { NavigatorContext } from '../Navigator/Context/NavigatorContext';
 import { Navigator } from '../Navigator/Navigator';
 import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
+import { RuinResult, copyResults, takeRuinForEditing } from '../../common/ruinModel';
+import { getRuin, newRuin, saveRuin } from '../../common/ruinStorage';
+import { createRuinPrompt, copyRuinPrompt } from '../../common/ruinPrompt';
 
 const DICE_TYPE = {
     D66: "D66",
@@ -27,22 +31,16 @@ type RuinsData = {
         from: number; 
         to: number; 
     }; 
-    info: string; 
+    info: string | null; 
     additionalRoll: AdditionalRoll | null; 
 }
 
 type RuinsSection = { 
     id: number;
     type: string;
-    description: string; 
+    description: string | null; 
     dice: string; 
     data: RuinsData[]
-}
-
-type RuinsResult = {
-    kind: "property" | "building";
-    title: string;
-    detail: string[];
 }
 
 interface Props {}
@@ -51,7 +49,12 @@ interface State {
     overlay: boolean;
     ruins: RuinsSection[];
     fetching: boolean;
-    result: RuinsResult[];
+    result: RuinResult[];
+    name: string;
+    savedId?: string;
+    status: string;
+    busy: boolean;
+    showPrompt: boolean;
 }
 
 export class Ruins extends Component<Props, State> {
@@ -59,24 +62,37 @@ export class Ruins extends Component<Props, State> {
         super(props);
         this.state = {
             overlay: false,
-            ruins: [],
+            ruins: bundledRuins,
             fetching: false,
-            result: []
+            result: [], name: "", status: "", busy: false, showPrompt: false
         }
     }
 
     static contextType = NavigatorContext;
+    private mounted = false;
 
     async componentDidMount(): Promise<void> {
+        this.mounted = true;
+        const saved = takeRuinForEditing();
+        if (saved) {
+            this.setState({result: copyResults(saved.results), name: saved.name, savedId: saved.id});
+            this.addExtraButtons();
+        }
         this.setState({fetching: true});
         try {
             const ruins = await this.fetchRuinsFile(); 
             this.setState({ruins: ruins});
         } catch (error) {
             console.error(error);
+            // The bundled copy keeps generation available offline.
         } finally {
             this.setState({fetching: false});
         }
+    }
+
+    componentWillUnmount() {
+        this.mounted = false;
+        this.removeExtraButtons();
     }
 
     delay(ms: number) {
@@ -84,7 +100,7 @@ export class Ruins extends Component<Props, State> {
     }
 
     discardRuin() {
-        this.setState({result: []});
+        this.setState({result: [], name: "", savedId: undefined, showPrompt: false, status: ""});
         this.removeExtraButtons();
     }
 
@@ -96,6 +112,7 @@ export class Ruins extends Component<Props, State> {
     }
 
     addExtraButtons() {
+        this.removeExtraButtons();
         const smallNavigator: Navigator = this.context.small.current;
         const largeNavigator: Navigator = this.context.large.current;
         smallNavigator?.addChild(<NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.discardRuin()}><MdClear/></NavigatorButton>);
@@ -132,64 +149,89 @@ export class Ruins extends Component<Props, State> {
         } finally {
             await this.delay(5000);
             this.setState({overlay: false});
-            if (this.state.result.length > 0) {
+            if (this.mounted && this.state.result.length > 0) {
                 this.addExtraButtons();
             }
         }
     }
 
-    processRuins() {
-        const results: RuinsResult[] = [];
-        this.state.ruins.forEach((section: RuinsSection) => {
-            if (section.type === ROLL_TYPE.MAIN) {
-                let result: RuinsResult = {
-                    kind: "property",
-                    title: section.description === null ? "" : section.description,
-                    detail: []
-                }
-                const roll = this.roll(1, section.dice);
-                section.data.forEach((data: RuinsData) => {
-                    if (data.roll.from <= roll && data.roll.to >= roll) {
-                        if (data.info !== null) {
-                            result.detail.push(data.info);
-                        }
-                        if (data.additionalRoll !== null && section.id !== 5) {
-                            this.processSubRoll(result, {
-                                id: data.additionalRoll.id,
-                                number: data.additionalRoll.number
-                            }, false);
-                        } else if (section.id === 5) {
-                            results.push(result);
-                            this.processBuildings(data, results);
-                        }
-                    }
-                });
-                if (section.id !== 5) {
-                    results.push(result);
-                }
-            } else if (section.type === ROLL_TYPE.SUB) {
-                console.debug("Skipping sub roll.");
-            } else {
-                throw(`Unexpected roll type [${section.type}].`);
-            }
-        });
-        this.setState({result: results});
+    /** Generate a property and its dependent results. Size also creates buildings. */
+    private generateProperty(section: RuinsSection): RuinResult[] {
+        const result: RuinResult = {kind: "property", sectionId: section.id, title: section.description ?? "", detail: []};
+        const roll = this.roll(1, section.dice);
+        const data = section.data.find(data => data.roll.from <= roll && data.roll.to >= roll);
+        if (!data) return [result];
+        if (data.info !== null) result.detail.push(data.info);
+        if (!data.additionalRoll) return [result];
+        if (section.id === 5) {
+            const count = this.getNumberOfBuildings(data.additionalRoll.number);
+            return [result, ...Array.from({length: count}, (_, index) => this.generateBuilding(index + 1))];
+        }
+        this.processSubRoll(result, data.additionalRoll, false);
+        return [result];
     }
 
-    private processBuildings(data: RuinsData, results: RuinsResult[]) {
-        if (data.additionalRoll !== null) {
-            const numberOfBuildings = this.getNumberOfBuildings(data.additionalRoll.number);
-            for (let i = 0; i < numberOfBuildings; i++) {
-                let result: RuinsResult = {
-                    kind: "building",
-                    title: `Building ${i + 1}`,
-                    detail: []
-                }
-                this.processSubRoll(result, {number: 1, id: 6}, false);
-                this.processSubRoll(result, {number: 1, id: 7}, true);
-                this.processSubRoll(result, {number: 1, id: 8}, true);
-                results.push(result);
+    processRuins() {
+        this.setState({result: this.state.ruins.filter(section => section.type === ROLL_TYPE.MAIN)
+            .flatMap(section => this.generateProperty(section)), status: ""});
+    }
+
+    private generateBuilding(number: number): RuinResult {
+        const result: RuinResult = {kind: "building", sectionId: 6, title: `Building ${number}`, detail: []};
+        this.processSubRoll(result, {number: 1, id: 6}, false);
+        this.processSubRoll(result, {number: 1, id: 7}, true);
+        this.processSubRoll(result, {number: 1, id: 8}, true);
+        return result;
+    }
+
+    /** Reroll only this card. Changing the size replaces its dependent building list. */
+    private reroll(result: RuinResult) {
+        const index = this.state.result.indexOf(result);
+        if (index < 0) return;
+        const results = [...this.state.result];
+        if (result.kind === "building") {
+            const number = results.slice(0, index + 1).filter(item => item.kind === "building").length;
+            results[index] = this.generateBuilding(number);
+        } else {
+            const section = this.state.ruins.find(item => item.id === result.sectionId);
+            if (!section) return;
+            if (section.id === 5) {
+                const withoutBuildings = results.filter(item => item.kind !== "building");
+                const sizeIndex = withoutBuildings.indexOf(result);
+                withoutBuildings.splice(sizeIndex, 1, ...this.generateProperty(section));
+                this.setState({result: withoutBuildings, status: ""});
+                return;
+            } else {
+                results.splice(index, 1, ...this.generateProperty(section));
             }
+        }
+        this.setState({result: results, status: ""});
+    }
+
+    private async persist(update: boolean) {
+        const name = this.state.name.trim();
+        if (!name) { this.setState({status: "Enter a name first."}); return; }
+        this.setState({busy: true, status: ""});
+        try {
+            const results = copyResults(this.state.result);
+            const existing = update && this.state.savedId ? await getRuin(this.state.savedId) : undefined;
+            if (update && !existing) throw new Error("The original ruin was deleted. Save as new instead.");
+            const ruin = existing ? {...existing, name, results, updatedAt: Date.now()} : newRuin(name, results);
+            await saveRuin(ruin);
+            this.setState({savedId: ruin.id, status: "Ruin saved."});
+        } catch (error) {
+            this.setState({status: error instanceof Error ? error.message : "Could not save the ruin."});
+        } finally {
+            this.setState({busy: false});
+        }
+    }
+
+    private async copyPrompt() {
+        try {
+            await copyRuinPrompt(this.state.result);
+            this.setState({status: "Image prompt copied."});
+        } catch {
+            this.setState({showPrompt: true, status: "Select and copy the prompt below."});
         }
     }
 
@@ -197,7 +239,7 @@ export class Ruins extends Component<Props, State> {
         return this.roll(number, DICE_TYPE.D6);
     }
 
-    private processSubRoll(result: RuinsResult, additionalRoll: AdditionalRoll, addDescriptions: boolean) {
+    private processSubRoll(result: RuinResult, additionalRoll: AdditionalRoll, addDescriptions: boolean) {
         this.state.ruins.forEach(section => {
             if (section.id === additionalRoll.id) {
                 for (let i = 0; i < additionalRoll.number; i++) {
@@ -219,10 +261,9 @@ export class Ruins extends Component<Props, State> {
 
     async fetchRuinsFile() {
         const url = "https://raw.githubusercontent.com/imudroncek/forbidden-tools/refs/heads/master/external/ruins.json";
-        const response = await fetch(url);
-        if (response.ok) {
-            return await response.json();
-        }
+        const response = await fetch(url, {signal: AbortSignal.timeout(5000)});
+        if (!response.ok) throw new Error("Could not load ruin tables.");
+        return await response.json();
     }
 
     private roll(number: number, dice: string) {
@@ -249,8 +290,11 @@ export class Ruins extends Component<Props, State> {
         return Math.floor(Math.random() * 6) + 1;
     }
 
-    private getDetail(result: RuinsResult) {
-        let out = [<h3>{result?.title}</h3>];
+    private getDetail(result: RuinResult) {
+        let out = [<h3 class="ruin-result-heading">{result.title}
+            <button type="button" class="ruin-reroll" title="Reroll this result" aria-label={`Reroll ${result.title}`}
+                disabled={this.state.busy || !this.state.ruins.length} onClick={() => this.reroll(result)}><MdRefresh /></button>
+        </h3>];
         result?.detail.forEach(detail => {
             out.push(
                 <p>{detail}</p>
@@ -261,7 +305,7 @@ export class Ruins extends Component<Props, State> {
     }
 
     /** Displays results of one kind without changing how they are generated. */
-    private getResults(kind: RuinsResult["kind"]): JSX.Element[] {
+    private getResults(kind: RuinResult["kind"]): JSX.Element[] {
         return this.state.result
             .filter(result => result.kind === kind)
             .map((result, index) => (
@@ -278,9 +322,22 @@ export class Ruins extends Component<Props, State> {
                 <div hidden={this.state.result.length > 0} class={"text"}>
                     <h1><MdCastle/></h1>
                     <button class={"generate-button bellefair-regular"} onClick={() => this.generateRuin()}>Generate Ruin</button>
+                    {this.state.status && <p role="status">{this.state.status}</p>}
                 </div>
                 <div hidden={this.state.result.length === 0 || this.state.overlay} class={"scrollable"}>
                     <div class="large-spacer" />
+                    <div class="ruin-actions">
+                        <label for="ruin-name">Ruin name</label>
+                        <input id="ruin-name" value={this.state.name} maxLength={120} onInput={event => this.setState({name: event.currentTarget.value})} />
+                        <div class="ruin-action-buttons">
+                            <button disabled={this.state.busy || !this.state.name.trim()} onClick={() => this.persist(false)}>{this.state.savedId ? "Save as new" : "Save ruin"}</button>
+                            {this.state.savedId && <button disabled={this.state.busy || !this.state.name.trim()} onClick={() => this.persist(true)}>Update saved ruin</button>}
+                            <button onClick={() => this.copyPrompt()}>Copy image prompt</button>
+                            <button onClick={() => this.setState({showPrompt: !this.state.showPrompt})}>{this.state.showPrompt ? "Hide prompt" : "View prompt"}</button>
+                        </div>
+                        {this.state.showPrompt && <textarea readOnly aria-label="Image prompt" value={createRuinPrompt(this.state.result)} rows={5} />}
+                        {this.state.status && <p role="status">{this.state.status}</p>}
+                    </div>
                     <section class="ruins-pane ruins-properties" aria-label="Ruin properties">
                         <h2 class="ruins-pane-title">Ruin properties</h2>
                         <div class="ruins-pane-cards">
