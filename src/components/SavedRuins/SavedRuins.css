@@ -2,39 +2,30 @@
     width: 100%;
     height: 100%;
     overflow-y: auto;
+    overscroll-behavior: contain;
     box-sizing: border-box;
     background-color: hsla(0, 0%, 16%, .533);
     color: white;
-    padding: 60px var(--page-gutter) 80px;
+    padding: 60px var(--page-gutter) calc(32px + env(safe-area-inset-bottom, 0px));
     text-align: left;
 }
 .saved-ruins main { max-width: 1000px; margin: auto; }
-.saved-ruin-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
-.saved-ruins button, .saved-ruin-upload, .ruin-actions button {
-    background: white; color: #282828; border: 0; border-radius: 5px;
-    padding: 8px 12px; font: inherit; cursor: pointer;
-}
-.saved-ruins button:disabled, .ruin-actions button:disabled { opacity: .5; cursor: default; }
-.saved-ruin-upload { display: inline-flex; flex-direction: column; gap: 4px; max-width: 100%; box-sizing: border-box; }
-.saved-ruin-upload input { max-width: 100%; font: inherit; }
+.saved-ruin-list-actions { display: flex; gap: 12px; margin-top: 16px; }
 .saved-ruin-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 10px; }
-.saved-ruins .saved-ruin-card { display: flex; align-items: center; gap: 12px; text-align: left; min-width: 0; }
+.saved-ruin-card { display: flex; align-items: center; gap: 12px; text-align: left; min-width: 0; }
 .saved-ruin-card span { min-width: 0; overflow-wrap: anywhere; }
 .saved-ruin-card small { display: block; margin-top: 4px; }
-.saved-ruin-thumbnail { width: 80px; height: 64px; flex-shrink: 0; display: grid; place-items: center; background: #e7e2d5; border-radius: 4px; overflow: hidden; }
+.saved-ruin-thumbnail { width: 80px; height: 64px; flex-shrink: 0; display: grid; place-items: center; background: #e7e2d5; color: #282828; border-radius: 4px; overflow: hidden; }
 .saved-ruin-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
 .saved-ruin-thumbnail svg { font-size: 32px; }
 .saved-ruin-detail { display: flex; flex-direction: column; gap: 10px; }
-.saved-ruin-detail > button, .saved-ruin-detail > .saved-ruin-upload { align-self: flex-start; }
-.saved-ruin-illustration { background: #e7e2d5; color: #282828; border-radius: 5px; display: grid; place-items: center; min-height: 100px; overflow: hidden; }
+.saved-ruin-illustration { position: relative; background: #e7e2d5; color: #282828; border-radius: 5px; display: grid; place-items: center; min-height: 100px; overflow: hidden; }
 .saved-ruin-illustration img { width: 100%; max-height: 60vh; object-fit: contain; }
-.saved-ruin-illustration svg { font-size: 42px; }
-.saved-ruin-detail > input, .saved-ruin-detail textarea, .ruin-actions input {
-    font: inherit; color: #282828; background: white; border: 1px solid #aaa; border-radius: 5px; padding: 8px; box-sizing: border-box; width: 100%;
-}
+.saved-ruin-illustration > svg { font-size: 42px; }
+.illustration-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; padding: 4px; border-radius: 5px; background: #f5f0e2e8; }
 .saved-ruin-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; align-items: start; }
 .saved-ruin-results article { border: 2px solid white; border-radius: 5px; overflow: hidden; }
-.saved-ruin-results h3 { margin: 10px; }
+.saved-ruin-results h3 { margin: 10px; overflow-wrap: anywhere; }
 .saved-ruin-results p { margin: 0; padding: 8px 10px; background: white; color: #282828; overflow-wrap: anywhere; }
 .saved-ruin-status { padding: 8px; border: 1px solid white; border-radius: 5px; }
-@media (max-width: 500px) { .saved-ruins { padding: 16px var(--page-gutter) 70px; } }
+@media (max-width: 499px) { .saved-ruins { padding-top: 16px; } }

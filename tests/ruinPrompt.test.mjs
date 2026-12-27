@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRuinPrompt } from '../src/common/ruinPrompt.ts';
-import { copyResults, queueRuinForEditing, takeRuinForEditing } from '../src/common/ruinModel.ts';
+import { copyResults, nextRuinName, queueRuinForEditing, takeRuinForEditing } from '../src/common/ruinModel.ts';
 
 const result = (sectionId, detail, kind = 'property') => ({kind, sectionId, title: 'Result', detail});
 
@@ -33,4 +33,9 @@ test('a loaded draft copies the stored snapshot and is consumed only once', () =
     draft.results[0].detail.push('Other');
     assert.deepEqual(original[0].detail, ['Temple']);
     assert.equal(takeRuinForEditing(), undefined);
+});
+
+test('default ruin names use the first unused number without overwriting names', () => {
+    assert.equal(nextRuinName([]), 'Ruin #1');
+    assert.equal(nextRuinName([{name: 'Ruin #1'}, {name: '  ruin #2 '}, {name: 'Fort'}, {name: 'Ruin #4'}]), 'Ruin #3');
 });

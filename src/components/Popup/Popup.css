@@ -1,0 +1,31 @@
+.app-popup {
+    box-sizing: border-box;
+    width: min(460px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 18px;
+    color: #282828;
+    background: #f5f0e2;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    overflow-y: auto;
+    text-align: left;
+}
+.app-popup::backdrop { background: rgba(0, 0, 0, .65); }
+.app-popup header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.app-popup h2 { font-size: 1.4em; margin: 0; overflow-wrap: anywhere; }
+.popup-content { display: flex; flex-direction: column; gap: 12px; }
+.popup-content form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.popup-content p { margin: 0; overflow-wrap: anywhere; }
+.popup-content input, .popup-content textarea {
+    font: inherit;
+    box-sizing: border-box;
+    max-width: 100%;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+}
+.popup-content input[type=file] { border: 0; padding: 0; }
+.popup-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

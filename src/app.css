@@ -3,6 +3,8 @@
   --page-gutter: 55px;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
+  position: relative;
   text-align: center;
   z-index: 1;
   overflow: hidden;
