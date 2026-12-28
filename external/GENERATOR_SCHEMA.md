@@ -1,6 +1,6 @@
 # Generator data format (version 1)
 
-This is the proposed generic data contract. The current ruins generator still uses its existing format; this schema is not yet loaded by the application.
+This is the generic data contract used by the ruin generator. The application validates data against this schema before using it.
 
 Open [the example](examples/generator.example.json) for a complete small generator. Its `$schema` property lets supporting editors validate and autocomplete the JSON.
 
@@ -78,4 +78,67 @@ The engine assumes structurally validated JSON and automatically runs the semant
 
 The engine permits legal recursion, but limits each run to **64 nested table invocations** (including the root) and **10,000 total table evaluations** (including MAIN, SUB and GROUP). A caller may lower these limits using `maxDepth` and `maxEvaluations`. If a limit is exceeded, a `GeneratorLimitError` is thrown; no partial result is returned. Optional `random` supplies deterministic randomness for tests.
 
-Use `npm test` to run the parser, validator and engine tests. Structural validation of fetched JSON, migration of the existing ruin data and integration with the live UI remain pending.
+## Ruin data migration
+
+The migrated generator is [ruins.v1.json](ruins.v1.json). The original
+[ruins.json](ruins.json) remains unchanged for older deployed clients that
+still fetch the legacy format.
+
+All 18 original tables and 134 existing result entries are retained, with
+descriptive IDs and their original roll ranges, text and reference counts.
+The former hardcoded building logic is now a GROUP: the size table calls it
+with D6, 2D6 or 4D6 repetitions. Each building evaluates its type, entrances
+and threats in that order.
+
+Two known source-data issues are deliberately not silently repaired:
+
+- The discovery table has no results for 31–33. The migrated data contains
+  an explicit missing-result notice for that range, rather than inventing game text.
+- The inhabitant-disposition table (legacy ID 14) is retained, with an
+  unreachable-table warning. No new reference was invented.
+
+Recursive references remain legal, including all six in the original data.
+The new engine also omits the old literal `null:` prefix on results from
+unnamed tables.
+
+### Legacy ID mapping
+
+| Legacy ID | New ID |
+| --- | --- |
+| 0 | ruin-discovery |
+| 1 | time-since-discovery |
+| 2 | original-purpose |
+| 3 | inhabitants |
+| 4 | ruin-peculiarities |
+| 5 | ruin-size |
+| 6 | building-type |
+| 7 | building-entrances |
+| 8 | building-threats |
+| 9 | building-traps |
+| 10 | treasure-hunter-deaths |
+| 11 | ritual-age |
+| 12 | blood-symbol-authors |
+| 13 | monster-remains |
+| 14 | inhabitant-disposition |
+| 15 | skeleton-condition |
+| 16 | former-residents |
+| 17 | goods-type |
+
+The additional `building` GROUP has no legacy table ID. The compatibility
+adapter keeps ID 6 for building cards, so saved ruins, backup files and
+illustration prompts retain their original format.
+
+Use `npm test` to run the parser, validator, engine and migration tests.
+The migration tests compare the new format against the legacy table data
+and compare 250 deterministic generations, including their dice consumption.
+
+## Application integration
+
+- `readGeneratorData(value)` in `src/common/generatorData.ts` checks unknown JSON with Ajv against the bundled JSON Schema, then checks the semantic rules. It never trusts a schema supplied by the remote data.
+- `src/common/ruinGenerator.ts` adapts generic sections to the existing numerical IDs and saved card format. The generic engine has no ruin-specific logic. The current editor expects the original five property IDs and the building GROUP, with one possible building reference per size entry and no inherited group label. A different generator or an incompatible structure is rejected rather than corrupting an existing ruin.
+- The new application fetches `external/ruins.v1.json` with a five-second timeout. A validated copy is bundled into the application for offline use. Invalid remote data, unsupported schema versions and network failures leave that bundled copy available.
+- The editor uses `generateRuinResults(data)` and `rerollRuinResult(data, results, index)`. A property reroll changes only that property; a size reroll also replaces its building list. Rerolling a building keeps its number and the other stored results. Existing snapshots are not automatically regenerated.
+- An execution failure leaves existing card text untouched. No changes were made to IndexedDB or the backup format.
+
+The integration tests exercise structural/semantic validation, remote failure
+fallback, the saved result format, illustration prompts and all card reroll modes.

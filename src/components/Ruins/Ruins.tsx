@@ -1,5 +1,4 @@
 import './Ruins.css'
-import bundledRuins from '../../../external/ruins.json';
 
 import { MdClear, MdReplay, MdSave } from 'react-icons/md'
 import { Popup } from '../Popup/Popup';
@@ -12,44 +11,12 @@ import { Navigator } from '../Navigator/Navigator';
 import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
 import { RuinResult, copyResults, nextRuinName, takeRuinForEditing } from '../../common/ruinModel';
 import { getRuin, listRuins, newRuin, saveRuin } from '../../common/ruinStorage';
-
-const DICE_TYPE = {
-    D66: "D66",
-    D6: "D6"
-}
-
-const ROLL_TYPE = {
-    MAIN: "MAIN",
-    SUB: "SUB"
-}
-
-type AdditionalRoll = {
-    number: number;
-    id: number;
-}
-
-type RuinsData = { 
-    roll: { 
-        from: number; 
-        to: number; 
-    }; 
-    info: string | null; 
-    additionalRoll: AdditionalRoll | null; 
-}
-
-type RuinsSection = { 
-    id: number;
-    type: string;
-    description: string | null; 
-    dice: string; 
-    data: RuinsData[]
-}
+import { bundledRuinData, generateRuinResults, loadRuinData, rerollRuinResult } from '../../common/ruinGenerator';
 
 interface Props {}
 
 interface State {
     overlay: boolean;
-    ruins: RuinsSection[];
     result: RuinResult[];
     name: string;
     savedId?: string;
@@ -63,13 +30,13 @@ export class Ruins extends Component<Props, State> {
         super(props);
         this.state = {
             overlay: false,
-            ruins: bundledRuins,
             result: [], name: "", status: "", busy: false, savePopup: false
         }
     }
 
     static contextType = NavigatorContext;
     private mounted = false;
+    private tables = bundledRuinData;
 
     private tablesReady: Promise<void> = Promise.resolve();
 
@@ -88,13 +55,10 @@ export class Ruins extends Component<Props, State> {
 
     /** Fetch the current tables, keeping the bundled copy available offline. */
     private async refreshTables() {
-        try {
-            const ruins = await this.fetchRuinsFile();
-            if (this.mounted && Array.isArray(ruins) && ruins.some(section => section.type === ROLL_TYPE.MAIN)) {
-                this.setState({ruins});
-            }
-        } catch (error) {
-            console.error(error);
+        const loaded = await loadRuinData();
+        if (this.mounted) {
+            this.tables = loaded.data;
+            if (loaded.error) console.warn("Using bundled ruin tables.", loaded.error);
         }
     }
 
@@ -164,11 +128,7 @@ export class Ruins extends Component<Props, State> {
             // If the request fails, refreshTables retains the bundled data.
             await this.tablesReady;
             if (!this.mounted) return;
-            if (this.state.ruins.length) {
-                this.processRuins();
-            } else {
-                this.setState({status: "Could not load ruin tables."});
-            }
+            this.setState({result: generateRuinResults(this.tables), status: ""});
         } catch (error) {
             console.error(error);
             if (this.mounted) this.setState({status: "Could not generate the ruin."});
@@ -178,57 +138,17 @@ export class Ruins extends Component<Props, State> {
         }
     }
 
-    /** Generate a property and its dependent results. Size also creates buildings. */
-    private generateProperty(section: RuinsSection): RuinResult[] {
-        const result: RuinResult = {kind: "property", sectionId: section.id, title: section.description ?? "", detail: []};
-        const roll = this.roll(1, section.dice);
-        const data = section.data.find(data => data.roll.from <= roll && data.roll.to >= roll);
-        if (!data) return [result];
-        if (data.info !== null) result.detail.push(data.info);
-        if (!data.additionalRoll) return [result];
-        if (section.id === 5) {
-            const count = this.getNumberOfBuildings(data.additionalRoll.number);
-            return [result, ...Array.from({length: count}, (_, index) => this.generateBuilding(index + 1))];
-        }
-        this.processSubRoll(result, data.additionalRoll, false);
-        return [result];
-    }
-
-    processRuins() {
-        this.setState({result: this.state.ruins.filter(section => section.type === ROLL_TYPE.MAIN)
-            .flatMap(section => this.generateProperty(section)), status: ""});
-    }
-
-    private generateBuilding(number: number): RuinResult {
-        const result: RuinResult = {kind: "building", sectionId: 6, title: `Building ${number}`, detail: []};
-        this.processSubRoll(result, {number: 1, id: 6}, false);
-        this.processSubRoll(result, {number: 1, id: 7}, true);
-        this.processSubRoll(result, {number: 1, id: 8}, true);
-        return result;
-    }
-
     /** Reroll only this card. Changing the size replaces its dependent building list. */
     private reroll(result: RuinResult) {
+        if (this.state.busy || this.state.overlay) return;
         const index = this.state.result.indexOf(result);
         if (index < 0) return;
-        const results = [...this.state.result];
-        if (result.kind === "building") {
-            const number = results.slice(0, index + 1).filter(item => item.kind === "building").length;
-            results[index] = this.generateBuilding(number);
-        } else {
-            const section = this.state.ruins.find(item => item.id === result.sectionId);
-            if (!section) return;
-            if (section.id === 5) {
-                const withoutBuildings = results.filter(item => item.kind !== "building");
-                const sizeIndex = withoutBuildings.indexOf(result);
-                withoutBuildings.splice(sizeIndex, 1, ...this.generateProperty(section));
-                this.setState({result: withoutBuildings, status: ""});
-                return;
-            } else {
-                results.splice(index, 1, ...this.generateProperty(section));
-            }
+        try {
+            this.setState({result: rerollRuinResult(this.tables, this.state.result, index), status: ""});
+        } catch (error) {
+            console.error(error);
+            this.setState({status: "Could not reroll this card. Its original result was kept."});
         }
-        this.setState({result: results, status: ""});
     }
 
     private async persist(update: boolean) {
@@ -250,67 +170,12 @@ export class Ruins extends Component<Props, State> {
         }
     }
 
-    private getNumberOfBuildings(number: number) {
-        return this.roll(number, DICE_TYPE.D6);
-    }
-
-    private processSubRoll(result: RuinResult, additionalRoll: AdditionalRoll, addDescriptions: boolean) {
-        this.state.ruins.forEach(section => {
-            if (section.id === additionalRoll.id) {
-                for (let i = 0; i < additionalRoll.number; i++) {
-                    const roll = this.roll(1, section.dice);
-                    section.data.forEach((data: RuinsData) => {
-                        if (data.roll.from <= roll && data.roll.to >= roll) {
-                            if (data.info !== null) {
-                                addDescriptions ? result.detail.push(`${section.description}: ${data.info}`) : result.detail.push(data.info);
-                            }
-                            if (data.additionalRoll !== null) {
-                                this.processSubRoll(result, data.additionalRoll, addDescriptions);
-                            }
-                        }
-                    });
-                }
-            }
-        });
-    }
-
-    async fetchRuinsFile() {
-        const url = "https://raw.githubusercontent.com/imudroncek/forbidden-tools/refs/heads/master/external/ruins.json";
-        const response = await fetch(url, {signal: AbortSignal.timeout(5000)});
-        if (!response.ok) throw new Error("Could not load ruin tables.");
-        return await response.json();
-    }
-
-    private roll(number: number, dice: string) {
-        let count = 0;
-        for (let i = 0; i < number; i++) {
-            if (dice === DICE_TYPE.D66) {
-                count += this.rollD66();
-            } else if (dice === DICE_TYPE.D6) {
-                count += this.rollD6();
-            } else {
-                throw(`Unexpected dice type [${dice}].`);
-            }
-        }
-        return count;
-    }
-
-    private rollD66() {
-        const A = Math.floor(Math.random() * 6) + 1;
-        const B = Math.floor(Math.random() * 6) + 1;
-        return (A * 10) + B;
-    }
-
-    private rollD6() {
-        return Math.floor(Math.random() * 6) + 1;
-    }
-
     /** Displays results of one kind without changing how they are generated. */
     private getResults(kind: RuinResult["kind"]) {
         return this.state.result
             .filter(result => result.kind === kind)
             .map((result, index) => <RuinResultCard key={index} result={result}
-                disabled={this.state.busy || !this.state.ruins.length} onReroll={() => this.reroll(result)} />);
+                disabled={this.state.busy || this.state.overlay} onReroll={() => this.reroll(result)} />);
     }
 
     render() {
