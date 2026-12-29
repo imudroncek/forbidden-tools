@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <title>Forbidden Tools</title>
+  <defs>
+    <linearGradient id="background" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2B8087"/>
+      <stop offset="100%" stop-color="#10373D"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F4E2B1"/>
+      <stop offset="100%" stop-color="#AF8949"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="320" fill="url(#background)"/>
+  <!-- Keep the emblem within a conservative Android launcher safe circle. -->
+  <g id="emblem" transform="translate(160 160) scale(.57) translate(-160 -160)">
+    <path d="M56 40H264V146C264 210 214 258 160 286C106 258 56 210 56 146Z"
+      fill="none" stroke="url(#gold)" stroke-width="9" stroke-linejoin="round"/>
+    <!-- The original Rakkas F and T outlines are joined into one closed path. -->
+    <path transform="translate(24 6) scale(.74)" fill="url(#gold)"
+      d="M193.46998 90.0595V134.61178L184.73899 134.38783L184.29115 123.19384C166.5301 111.99981 149.44057 103.04458 133.02256 96.328147V163.9405H158.46998V148.9405H290.55953V192.37334L281.82819 192.14946L281.38043 180.95543Q258.32073 164.38826 243.09685 156.55244V290.8808L260.78341 291.10468V298.9405H188.2461V291.10468L205.93267 290.8808V156.55244Q190.70879 164.38826 167.64908 180.95543L167.20132 192.14946L158.46998 192.37334V172.2237H133.02256V232L156.97777 232.22356V240.05948H84.440466V232.22368L95.410613 232.00034V98.119197L84.440466 97.895313V90.0595Z"/>
+  </g>
+</svg>
