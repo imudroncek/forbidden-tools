@@ -31,22 +31,17 @@
 .navigator-label-text { display: block; width: max-content; white-space: nowrap; padding-inline: 8px; }
 .navigator-left .navigator-button, .navigator-top-left .navigator-button, .navigator-bottom-left .navigator-button { flex-direction: row-reverse; }
 
-/* Hover/focus on an individual button, or hold the toggle to expand every
-   visible label. Hidden main actions stay hidden in the collapsed navbar. */
+/* Hover/focus on an individual button, or toggle all portrait labels at once. */
 .navigator-button:focus-visible,
-.navigator-show-labels .slot:not(.slot-main) .navigator-button,
-.navigator-show-labels .navigator-toggle,
-.navigator-extended.navigator-show-labels .slot-main .navigator-button {
+.navigator-show-labels .navigator-button {
     width: calc(50px + var(--navigator-label-width, 0px));
     border-radius: 6px;
 }
 .navigator-button:focus-visible .navigator-label,
-.navigator-show-labels .slot:not(.slot-main) .navigator-label,
-.navigator-show-labels .navigator-toggle .navigator-label,
-.navigator-extended.navigator-show-labels .slot-main .navigator-label { opacity: 1; }
+.navigator-show-labels .navigator-label { opacity: 1; }
 @media (hover: hover) {
     .navigator-button:hover { width: calc(50px + var(--navigator-label-width, 0px)); border-radius: 6px; }
     .navigator-button:hover .navigator-label { opacity: 1; }
 }
-.navigator-toggle { touch-action: none; user-select: none; }
+.navigator-toggle { touch-action: manipulation; user-select: none; }
 @media (prefers-reduced-motion: reduce) { .navigator-button, .navigator-label { transition: none; } }

@@ -1,5 +1,19 @@
+/* Animate the tint rather than the whole page background. The first 24px
+   match the fixed status-bar transition, and the next 76px gradually join the
+   breathing artwork. Safe-area insets keep that same fade below a cutout. */
+@property --home-overlay-opacity {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: .533;
+}
+
 .home {
-    background-color: var(--page-overlay-color);
+    --home-overlay-opacity: .533;
+    background: var(--page-overlay-color);
+    background: linear-gradient(to bottom,
+        var(--page-overlay-color) 0,
+        var(--page-overlay-color) calc(24px + env(safe-area-inset-top, 0px)),
+        hsla(0, 0%, 16%, var(--home-overlay-opacity)) calc(100px + env(safe-area-inset-top, 0px)));
     width: 100%;
     height: 100%;
     align-content: center;
@@ -7,15 +21,8 @@
 }
 
 @keyframes backgroundOpacity {
-    0% {
-        background-color: hsla(0, 0%, 16%, 0.9);
-    }
-    50% {
-        background-color: hsla(0, 0%, 16%, 0.5);
-    }
-    100% {
-        background-color: hsla(0, 0%, 16%, 0.9);
-    }
+    0%, 100% { --home-overlay-opacity: .9; }
+    50% { --home-overlay-opacity: .5; }
 }
 
 .title {
