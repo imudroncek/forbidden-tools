@@ -8,11 +8,6 @@ export function parseComputedColor(value: string): RGBA | undefined {
     return [Number(match[1]), Number(match[2]), Number(match[3]), match[4] === undefined ? 1 : Number(match[4])];
 }
 
-/** Blend the page's actual overlay over the visible image color. */
-export function blendColor(image: RGB, overlay: RGBA): RGB {
-    return [0, 1, 2].map(channel => Math.round(image[channel] * (1 - overlay[3]) + overlay[channel] * overlay[3])) as RGB;
-}
-
 export function toHex(color: RGB): string {
     return '#' + color.map(channel => Math.round(Math.max(0, Math.min(255, channel))).toString(16).padStart(2, '0')).join('');
 }

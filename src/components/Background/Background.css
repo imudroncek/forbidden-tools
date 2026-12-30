@@ -6,3 +6,12 @@
   bottom: 0px;
   z-index: -1;
 }
+/* Match the native bar at the top edge, then fade into the rendered page.
+   Remain below the navigator and never intercept input. */
+.status-bar-gradient {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(24px + env(safe-area-inset-top, 0px));
+  z-index: 2;
+  pointer-events: none;
+}
