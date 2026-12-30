@@ -9,8 +9,8 @@
 }
 
 /* Keep all motion away from the top status-bar blend. The existing artwork
-   and page tint remain static. The alchemical seal is centred behind the title. */
-.home-seal {
+   and page tint remain static. The rune is centred behind the title. */
+.home-rune {
     position: absolute;
     inset: 15% 0;
     display: grid;
@@ -20,26 +20,14 @@
     pointer-events: none;
 }
 
-.home-seal .alchemical-circle {
+.home-rune .conjuring-circle {
     width: min(78vw, 65vh, 500px);
     width: min(78vw, 65dvh, 500px);
-    height: auto;
+    filter: none;
 }
-/* Rotate around the actual centre of the 240 × 240 seal. */
-.alchemical-outer, .alchemical-inner {
-    transform-box: view-box;
-    transform-origin: 120px 120px;
-}
-.alchemical-outer { animation: alchemical-rotate 65s linear infinite; }
-.alchemical-inner { animation: alchemical-rotate 45s linear infinite reverse; }
-
-@keyframes alchemical-rotate {
-    to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .alchemical-outer, .alchemical-inner { animation: none; }
-}
+.home-rune .conjuring-outer { animation-duration: 65s; }
+.home-rune .conjuring-inner { animation-duration: 45s; }
+.home-rune .conjuring-centre { animation: none; }
 
 .title {
     position: relative;
