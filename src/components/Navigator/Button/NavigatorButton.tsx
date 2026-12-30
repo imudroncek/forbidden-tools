@@ -6,14 +6,8 @@ interface Props {
     expanded?: boolean;
     disabled?: boolean;
     label?: string;
-    size: NavigatorButtonSize;
     onClick?: () => void;
     children: JSX.Element | string;
-}
-
-export enum NavigatorButtonSize {
-    SMALL = 'navigator-button-small',
-    LARGE = 'navigator-button-large'
 }
 
 export class NavigatorButton extends Component<Props> {
@@ -48,7 +42,7 @@ export class NavigatorButton extends Component<Props> {
 
     render() {
         return (
-            <button ref={this.buttonRef} title={this.props.label} aria-label={this.props.label} aria-expanded={this.props.expanded} disabled={this.props.disabled} class={`navigator-button ${this.props.size}${this.props.toggle ? " navigator-toggle" : ""}`} type="button" onClick={this.props.onClick}>
+            <button ref={this.buttonRef} title={this.props.label} aria-label={this.props.label} aria-expanded={this.props.expanded} disabled={this.props.disabled} class={`navigator-button${this.props.toggle ? " navigator-toggle" : ""}`} type="button" onClick={this.props.onClick}>
                 <span class="navigator-icon" aria-hidden="true">{this.props.children}</span>
                 {this.props.label && <span class="navigator-label" aria-hidden="true"><span ref={this.textRef} class="navigator-label-text">{this.props.label}</span></span>}
             </button>

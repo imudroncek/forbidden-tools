@@ -1,6 +1,6 @@
 import { Component } from 'preact';
 import './Home.css';
-import { RuneCircle } from '../ProgressOverlay/RuneCircle';
+import { AlchemicalCircle } from './AlchemicalCircle';
 
 interface Props {
   message: string;
@@ -14,11 +14,7 @@ export class Home extends Component<Props> {
   render() {
     return (
       <div class={"home background-blur rakkas-regular"}>
-        <div class="home-fog" aria-hidden="true">
-          <div class="home-fog-layer" />
-          <div class="home-fog-layer home-fog-layer-secondary" />
-        </div>
-        <div class="home-rune" aria-hidden="true"><RuneCircle /></div>
+        <div class="home-seal" aria-hidden="true"><AlchemicalCircle /></div>
         <div class={"title"}>
           <div class={"date-agnostic"}>
               <p>Forbidden</p>

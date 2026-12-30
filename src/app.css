@@ -1,5 +1,5 @@
 .app {
-  /* Equal content gutters leave room for the portrait navigator. */
+  /* Equal content gutters leave room for the vertical navigator. */
   --page-gutter: 55px;
   width: 100vw;
   height: 100vh;
@@ -58,9 +58,8 @@
 .background-may4 {
   background-image: url(https://raw.githubusercontent.com/imudroncek/forbidden-tools/refs/heads/master/external/may4.png);
 }
-/* Keep the same equal page gutters and reserve the landscape navbar's edge. */
-.app { --page-top: 16px; --page-bottom: 32px; }
+/* Equal gutters reserve the icon-only navigator on either side. */
+.app { --page-top: calc(24px + env(safe-area-inset-top, 0px)); --page-bottom: 32px; }
 @media (orientation: landscape) {
-  .app { --page-gutter: 16px; --page-top: 60px; --page-bottom: 16px; }
-  .app.landscape-bottom-left, .app.landscape-bottom-right { --page-top: 16px; --page-bottom: 60px; }
+  .app { --page-top: 16px; --page-bottom: 16px; }
 }

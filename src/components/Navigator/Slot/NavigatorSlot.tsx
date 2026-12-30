@@ -1,10 +1,9 @@
 import { Component, VNode } from 'preact';
-import { NavigatorButton, NavigatorButtonSize } from '../Button/NavigatorButton';
+import { NavigatorButton } from '../Button/NavigatorButton';
 
 import './NavigatorSlot.css'
 
 interface Props {
-    size: NavigatorButtonSize;
     type: NavigatorSlotType;
     children?: VNode<NavigatorButton>[];
 }
@@ -26,12 +25,6 @@ export class NavigatorSlot extends Component<Props, State> {
         }
     }
 
-    getSeparator(hide: boolean){
-        if (!hide && this.props.type === NavigatorSlotType.EXTRA && this.state.children.length > 0) {
-            return (<div class={`separator separator-${this.props.size === NavigatorButtonSize.SMALL ? 'small' : 'large'}`}></div>);
-        }
-    } 
-
     /** Replace a contextual action set atomically, including when switching selections. */
     setChildren(children: VNode<NavigatorButton>[]) {
         if (this.props.type === NavigatorSlotType.EXTRA) {
@@ -51,19 +44,11 @@ export class NavigatorSlot extends Component<Props, State> {
 
     render() {
         if (this.props.type === NavigatorSlotType.MAIN) {
-            return (
-                <div class={`slot slot-main slot-${this.props.size == NavigatorButtonSize.SMALL ? 'small' : 'large'}`}>
-                    {this.props.children}
-                </div>
-            )
-        } else {
-            return (
-                <div class={`slot slot-${this.props.size == NavigatorButtonSize.SMALL ? 'small' : 'large'}`}>
-                    {this.getSeparator(this.props.size == NavigatorButtonSize.SMALL)}
-                    {this.state.children}
-                    {this.getSeparator(this.props.size == NavigatorButtonSize.LARGE)}
-                </div>
-            )
+            return <div class="slot slot-main">{this.props.children}</div>;
         }
+        return <div class="slot">
+            {this.state.children}
+            {this.state.children.length > 0 && <div class="separator" aria-hidden="true" />}
+        </div>;
     }
 }

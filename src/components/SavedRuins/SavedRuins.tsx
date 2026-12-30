@@ -4,8 +4,7 @@ import { Popup } from '../Popup/Popup';
 import { RuinName } from '../RuinName/RuinName';
 import { RuinLayout, RuinResultCard } from '../RuinLayout/RuinLayout';
 import { NavigatorContext } from '../Navigator/Context/NavigatorContext';
-import { Navigator } from '../Navigator/Navigator';
-import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
+import { NavigatorButton } from '../Navigator/Button/NavigatorButton';
 import { SavedRuin, queueRuinForEditing } from '../../common/ruinModel';
 import { listRuins, saveRuin, deleteRuin, validateImage, exportRuins, importRuins } from '../../common/ruinStorage';
 import { createRuinPrompt, copyRuinPrompt } from '../../common/ruinPrompt';
@@ -86,8 +85,7 @@ export class SavedRuins extends Component<{}, State> {
     }
 
     private clearContextualActions() {
-        this.context.small?.current?.removeChildren();
-        this.context.large?.current?.removeChildren();
+        this.context.navigator?.current?.removeChildren();
     }
 
     private get selectedRuin() {
@@ -100,24 +98,20 @@ export class SavedRuins extends Component<{}, State> {
             this.clearContextualActions();
             return;
         }
-        const addActions = (navigator: Navigator | undefined, size: NavigatorButtonSize) => {
-            const actions = [
-                <NavigatorButton size={size} label="Back to saved ruins" disabled={this.state.busy} onClick={() => this.setState({selected: undefined, status: ''})}><MdArrowBack /></NavigatorButton>,
-                <NavigatorButton size={size} label="Load into generator" disabled={this.state.busy} onClick={() => {
-                    const ruin = this.selectedRuin;
-                    if (ruin) this.load(ruin);
-                }}><MdEdit /></NavigatorButton>,
-                <NavigatorButton size={size} label="View prompt" disabled={this.state.busy} onClick={() => this.openPopup('prompt')}><MdDescription /></NavigatorButton>,
-                <NavigatorButton size={size} label="Export ruin" disabled={this.state.busy} onClick={() => {
-                    const ruin = this.selectedRuin;
-                    if (ruin) void this.run(() => exportRuins([ruin]), 'Backup exported.');
-                }}><MdDownload /></NavigatorButton>,
-                <NavigatorButton size={size} label="Delete ruin" disabled={this.state.busy} onClick={() => this.openPopup('delete')}><MdDeleteOutline /></NavigatorButton>
-            ];
-            navigator?.setChildren(size === NavigatorButtonSize.SMALL ? [...actions].reverse() : actions);
-        };
-        addActions(this.context.small?.current, NavigatorButtonSize.SMALL);
-        addActions(this.context.large?.current, NavigatorButtonSize.LARGE);
+        const actions = [
+            <NavigatorButton label="Back to saved ruins" disabled={this.state.busy} onClick={() => this.setState({selected: undefined, status: ''})}><MdArrowBack /></NavigatorButton>,
+            <NavigatorButton label="Load into generator" disabled={this.state.busy} onClick={() => {
+                const ruin = this.selectedRuin;
+                if (ruin) this.load(ruin);
+            }}><MdEdit /></NavigatorButton>,
+            <NavigatorButton label="View prompt" disabled={this.state.busy} onClick={() => this.openPopup('prompt')}><MdDescription /></NavigatorButton>,
+            <NavigatorButton label="Export ruin" disabled={this.state.busy} onClick={() => {
+                const ruin = this.selectedRuin;
+                if (ruin) void this.run(() => exportRuins([ruin]), 'Backup exported.');
+            }}><MdDownload /></NavigatorButton>,
+            <NavigatorButton label="Delete ruin" disabled={this.state.busy} onClick={() => this.openPopup('delete')}><MdDeleteOutline /></NavigatorButton>
+        ];
+        this.context.navigator?.current?.setChildren(actions.reverse());
     }
 
     private async refresh() {
@@ -163,7 +157,7 @@ export class SavedRuins extends Component<{}, State> {
 
     private load(ruin: SavedRuin) {
         queueRuinForEditing(ruin);
-        this.context.large?.current?.navigateTo('ruins');
+        this.context.navigator?.current?.navigateTo('ruins');
     }
 
     private openPopup(popup: PopupType) {
@@ -273,7 +267,7 @@ export class SavedRuins extends Component<{}, State> {
                         </div>}
                     <div class="saved-ruin-list-actions">
                         <button class="icon-button" title="Generate new ruin" aria-label="Generate new ruin" disabled={this.state.busy}
-                            onClick={() => this.context.large?.current?.navigateTo('ruins')}><MdAdd /></button>
+                            onClick={() => this.context.navigator?.current?.navigateTo('ruins')}><MdAdd /></button>
                         <button class="icon-button" title="Import backup" aria-label="Import backup" disabled={this.state.busy}
                             onClick={() => this.openPopup('import')}><MdUpload /></button>
                     </div>

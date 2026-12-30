@@ -49,26 +49,25 @@
 .ruin-reroll:disabled { opacity: .5; cursor: default; }
 
 
-@media (orientation: landscape) and (min-width: 640px) {
+@media (orientation: landscape) {
     .ruin-page-scroll {
         max-width: none;
-        padding: var(--page-top) 16px var(--page-bottom);
+        padding: var(--page-top) var(--page-gutter) calc(var(--page-bottom) + env(safe-area-inset-bottom, 0px));
     }
     .ruin-layout:not([hidden]) {
         display: grid;
-        grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
         grid-template-rows: auto minmax(0, 1fr);
         gap: 16px;
         overflow: hidden;
     }
     .ruin-layout { padding-top: 3px; }
-    /* Share the top row with the landscape navbar. Reserve room for its three
-       main actions, five contextual actions and separator, plus a gutter. */
+    /* The vertical navbar is outside the page gutters, so the title may
+       use the full top row without a horizontal action reservation. */
     .ruin-actions {
         grid-column: 1 / -1;
         margin: 0;
         min-height: 47px;
-        padding-left: 407px;
         text-align: right;
     }
     .ruin-actions .ruin-name { justify-content: flex-end; text-align: right; }
@@ -102,16 +101,11 @@
     }
     .ruins-buildings .ruins-pane-cards {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: max-content;
         align-content: start;
         align-items: stretch;
         gap: 8px;
     }
     .ruins-buildings .result { margin-bottom: 0; }
-}
-
-@media (orientation: landscape) and (min-width: 640px) {
-    .landscape-top-right .ruin-actions { padding-left: 0; padding-right: 407px; text-align: left; }
-    .landscape-top-right .ruin-actions .ruin-name { justify-content: flex-start; text-align: left; }
-    .landscape-bottom-left .ruin-actions, .landscape-bottom-right .ruin-actions { padding-left: 0; }
 }

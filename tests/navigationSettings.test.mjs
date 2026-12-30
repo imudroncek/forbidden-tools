@@ -4,12 +4,15 @@ import { defaultNavigationSettings, parseNavigationSettings } from '../src/commo
 import { blendColor, coverTopStrip, parseComputedColor, toHex } from '../src/common/themeColor.ts';
 import { backgroundFallbackColor } from '../src/common/backgroundPalette.ts';
 
-test('navigation defaults match the previous portrait and landscape anchors', () => {
+test('navigation defaults to the previous portrait side', () => {
     assert.deepEqual(parseNavigationSettings(null), defaultNavigationSettings);
 });
-test('navigation positions are validated independently', () => {
-    assert.deepEqual(parseNavigationSettings({portrait: 'left', landscape: 'bottom-right'}), {portrait: 'left', landscape: 'bottom-right'});
-    assert.deepEqual(parseNavigationSettings({portrait: 'invalid', landscape: 'top-right'}), {portrait: 'right', landscape: 'top-right'});
+test('one shared navigation position replaces orientation-specific positions', () => {
+    assert.deepEqual(parseNavigationSettings({position: 'left'}), {position: 'left'});
+    assert.deepEqual(parseNavigationSettings({position: 'right', portrait: 'left'}), {position: 'right'});
+    assert.deepEqual(parseNavigationSettings({portrait: 'left', landscape: 'bottom-right'}), {position: 'left'});
+    assert.deepEqual(parseNavigationSettings({portrait: 'invalid', landscape: 'top-left'}), {position: 'right'});
+    assert.deepEqual(parseNavigationSettings({position: 'invalid', portrait: 'left'}), {position: 'left'});
 });
 test('theme color composites the stable page tint over the sampled background', () => {
     assert.deepEqual(parseComputedColor('rgba(40, 40, 40, 0.5)'), [40, 40, 40, .5]);

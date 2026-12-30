@@ -1,7 +1,7 @@
 import { DateSpecificObject, getNextHoliday } from '../../../common/common';
 import { Component } from 'preact';
 import { NavigatorContext, NavigatorContextType } from '../../Navigator/Context/NavigatorContext';
-import { NavigatorButton, NavigatorButtonSize } from '../../Navigator/Button/NavigatorButton';
+import { NavigatorButton } from '../../Navigator/Button/NavigatorButton';
 import { MdArrowBack, MdReplay } from 'react-icons/md';
 import { Navigator } from '../../Navigator/Navigator';
 import './BackgroundSwitcher.css';
@@ -17,23 +17,21 @@ export class BackgroundSwitcher extends Component<Props> {
     declare context: NavigatorContextType;
 
     componentDidMount() {
-        this.registerActions(this.context.small?.current, NavigatorButtonSize.SMALL);
-        this.registerActions(this.context.large?.current, NavigatorButtonSize.LARGE);
+        this.registerActions(this.context.navigator?.current);
     }
 
     /** Put the return action next to the main navigator in both orientations. */
-    private registerActions(navigator: Navigator | null | undefined, size: NavigatorButtonSize) {
+    private registerActions(navigator: Navigator | null | undefined) {
         if (!navigator) return;
         const actions = [
-            <NavigatorButton size={size} label="Back to settings" onClick={() => navigator.navigateTo('settings')}><MdArrowBack /></NavigatorButton>,
-            <NavigatorButton size={size} label="Next background" onClick={this.forceNextHoliday}><MdReplay /></NavigatorButton>
+            <NavigatorButton label="Back to settings" onClick={() => navigator.navigateTo('settings')}><MdArrowBack /></NavigatorButton>,
+            <NavigatorButton label="Next background" onClick={this.forceNextHoliday}><MdReplay /></NavigatorButton>
         ];
-        navigator.setChildren(size === NavigatorButtonSize.SMALL ? actions.reverse() : actions);
+        navigator.setChildren(actions.reverse());
     }
 
     componentWillUnmount() {
-        this.context.small?.current?.removeChildren();
-        this.context.large?.current?.removeChildren();
+        this.context.navigator?.current?.removeChildren();
     }
 
     private forceNextHoliday = () => this.props.switchBackground(getNextHoliday(this.props.background));

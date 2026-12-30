@@ -1,7 +1,7 @@
 import { Component } from 'preact';
 import './ProgressOverlay.css';
 
-/** Shared decorative rune design used by the title and the generator. */
+/** Decorative rune design used by the generator progress overlay. */
 export class RuneCircle extends Component {
     render() {
         return (

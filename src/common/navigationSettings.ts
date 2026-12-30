@@ -1,24 +1,20 @@
-export type PortraitPosition = 'left' | 'right';
-export type LandscapePosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+export type NavigationPosition = 'left' | 'right';
 
 export interface NavigationSettings {
-    portrait: PortraitPosition;
-    landscape: LandscapePosition;
+    position: NavigationPosition;
 }
 
-export const defaultNavigationSettings: NavigationSettings = {portrait: 'right', landscape: 'top-left'};
+export const defaultNavigationSettings: NavigationSettings = {position: 'right'};
 const storageKey = 'forbidden-tools.navigation-settings';
 
-/** Validate stored values independently, so a missing or invalid preference uses the old layout. */
+/** Preserve the previous portrait preference when upgrading to one shared position. */
 export function parseNavigationSettings(value: unknown): NavigationSettings {
-    const settings = value as Partial<NavigationSettings> | undefined;
+    const settings = value as (Partial<NavigationSettings> & {portrait?: unknown}) | undefined;
+    const position = settings?.position;
     const portrait = settings?.portrait;
-    const landscape = settings?.landscape;
-    return {
-        portrait: portrait === 'left' || portrait === 'right' ? portrait : defaultNavigationSettings.portrait,
-        landscape: landscape === 'top-left' || landscape === 'top-right' || landscape === 'bottom-left' || landscape === 'bottom-right'
-            ? landscape : defaultNavigationSettings.landscape
-    };
+    if (position === 'left' || position === 'right') return {position};
+    if (portrait === 'left' || portrait === 'right') return {position: portrait};
+    return {...defaultNavigationSettings};
 }
 
 export function loadNavigationSettings(): NavigationSettings {

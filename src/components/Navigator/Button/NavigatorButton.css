@@ -29,9 +29,9 @@
     transition: opacity .18s ease;
 }
 .navigator-label-text { display: block; width: max-content; white-space: nowrap; padding-inline: 8px; }
-.navigator-left .navigator-button, .navigator-top-left .navigator-button, .navigator-bottom-left .navigator-button { flex-direction: row-reverse; }
+.navigator-left .navigator-button { flex-direction: row-reverse; }
 
-/* Hover/focus on an individual button, or toggle all portrait labels at once. */
+/* Hover/focus on an individual button, or toggle all labels at once. */
 .navigator-button:focus-visible,
 .navigator-show-labels .navigator-button {
     width: calc(50px + var(--navigator-label-width, 0px));

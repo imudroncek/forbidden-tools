@@ -1,6 +1,2 @@
-.separator { background-color: #282828; flex-shrink: 0; }
-.separator-small { width: 36px; height: 1px; margin: 3px auto; }
-.separator-large { height: 36px; width: 1px; margin: auto 3px; }
-.slot { display: flex; flex-shrink: 0; }
-.slot-small { flex-direction: column; }
-.slot-large { flex-direction: row; }
+.separator { background-color: #282828; flex-shrink: 0; width: 36px; height: 1px; margin: 3px auto; }
+.slot { display: flex; flex-shrink: 0; flex-direction: column; }
