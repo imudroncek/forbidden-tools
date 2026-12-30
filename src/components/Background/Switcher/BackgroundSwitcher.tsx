@@ -2,7 +2,8 @@ import { DateSpecificObject, getNextHoliday } from '../../../common/common';
 import { Component } from 'preact';
 import { NavigatorContext, NavigatorContextType } from '../../Navigator/Context/NavigatorContext';
 import { NavigatorButton, NavigatorButtonSize } from '../../Navigator/Button/NavigatorButton';
-import { MdReplay } from 'react-icons/md';
+import { MdArrowBack, MdReplay } from 'react-icons/md';
+import { Navigator } from '../../Navigator/Navigator';
 import './BackgroundSwitcher.css';
 
 interface Props {
@@ -16,8 +17,18 @@ export class BackgroundSwitcher extends Component<Props> {
     declare context: NavigatorContextType;
 
     componentDidMount() {
-        this.context.small?.current?.setChildren([<NavigatorButton size={NavigatorButtonSize.SMALL} label="Next background" onClick={this.forceNextHoliday}><MdReplay /></NavigatorButton>]);
-        this.context.large?.current?.setChildren([<NavigatorButton size={NavigatorButtonSize.LARGE} label="Next background" onClick={this.forceNextHoliday}><MdReplay /></NavigatorButton>]);
+        this.registerActions(this.context.small?.current, NavigatorButtonSize.SMALL);
+        this.registerActions(this.context.large?.current, NavigatorButtonSize.LARGE);
+    }
+
+    /** Put the return action next to the main navigator in both orientations. */
+    private registerActions(navigator: Navigator | null | undefined, size: NavigatorButtonSize) {
+        if (!navigator) return;
+        const actions = [
+            <NavigatorButton size={size} label="Back to settings" onClick={() => navigator.navigateTo('settings')}><MdArrowBack /></NavigatorButton>,
+            <NavigatorButton size={size} label="Next background" onClick={this.forceNextHoliday}><MdReplay /></NavigatorButton>
+        ];
+        navigator.setChildren(size === NavigatorButtonSize.SMALL ? actions.reverse() : actions);
     }
 
     componentWillUnmount() {
