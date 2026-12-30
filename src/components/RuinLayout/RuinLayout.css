@@ -6,7 +6,7 @@
     box-sizing: border-box;
     padding: var(--page-top) var(--page-gutter) calc(var(--page-bottom) + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior: contain auto;
     margin-inline: auto;
     scrollbar-width: none;
 }
@@ -95,7 +95,7 @@
         flex: 1;
         min-height: 0;
         overflow-y: auto;
-        overscroll-behavior: contain;
+        overscroll-behavior: contain auto;
         scrollbar-width: thin;
         padding-bottom: 12px;
         box-sizing: border-box;

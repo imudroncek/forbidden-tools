@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { defaultNavigationSettings, parseNavigationSettings } from '../src/common/navigationSettings.ts';
-import { coverTopStrip, parseComputedColor, toHex } from '../src/common/themeColor.ts';
+import { blendColor, coverTopStrip, parseComputedColor, toHex } from '../src/common/themeColor.ts';
 import { backgroundFallbackColor } from '../src/common/backgroundPalette.ts';
 
 test('navigation defaults match the previous portrait and landscape anchors', () => {
@@ -11,9 +11,10 @@ test('navigation positions are validated independently', () => {
     assert.deepEqual(parseNavigationSettings({portrait: 'left', landscape: 'bottom-right'}), {portrait: 'left', landscape: 'bottom-right'});
     assert.deepEqual(parseNavigationSettings({portrait: 'invalid', landscape: 'top-right'}), {portrait: 'right', landscape: 'top-right'});
 });
-test('theme color uses the sampled background without a page overlay', () => {
+test('theme color composites the stable page tint over the sampled background', () => {
     assert.deepEqual(parseComputedColor('rgba(40, 40, 40, 0.5)'), [40, 40, 40, .5]);
-    assert.equal(toHex([100, 120, 140]), '#64788c');
+    assert.equal(toHex(blendColor([100, 120, 140], [41, 41, 41, .533])), '#454e57');
+    assert.equal(toHex(blendColor([192, 128, 64], [41, 41, 41, .533])), '#705234');
 });
 test('cover sampling crops the correct visible area in portrait and landscape', () => {
     assert.deepEqual(coverTopStrip(1000, 1000, 400, 800), {x: 250, y: 0, width: 500, height: 35});
