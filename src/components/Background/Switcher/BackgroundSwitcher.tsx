@@ -1,66 +1,31 @@
-import { DateSpecificObject, getDateSpecificObject, getNextHoliday } from '../../../common/common';
+import { DateSpecificObject, getNextHoliday } from '../../../common/common';
 import { Component } from 'preact';
-import { NavigatorContext } from '../../Navigator/Context/NavigatorContext';
+import { NavigatorContext, NavigatorContextType } from '../../Navigator/Context/NavigatorContext';
 import { NavigatorButton, NavigatorButtonSize } from '../../Navigator/Button/NavigatorButton';
 import { MdReplay } from 'react-icons/md';
-import { Navigator } from '../../Navigator/Navigator';
-import { Background } from '../Background';
-
 import './BackgroundSwitcher.css';
 
 interface Props {
+    background: DateSpecificObject;
     switchBackground: (background: DateSpecificObject) => void;
 }
 
-interface State {
-    background: DateSpecificObject;
-    extraButton: boolean;
-}
-
-export class BackgroundSwitcher extends Component<Props, State> {
-    constructor(props: Props) {
-        super(props);
-        this.state = {
-            background: getDateSpecificObject(),
-            extraButton: false
-        };
-    }
-    
+/** Keep the existing unobstructed background preview and holiday cycling action. */
+export class BackgroundSwitcher extends Component<Props> {
     static contextType = NavigatorContext;
+    declare context: NavigatorContextType;
 
-    async componentDidMount(): Promise<void> {
-        this.addExtraButton();
-    }
-
-    async componentWillUnmount(): Promise<void> {
-        this.removeExtraButtons();
+    componentDidMount() {
+        this.context.small?.current?.setChildren([<NavigatorButton size={NavigatorButtonSize.SMALL} label="Next background" onClick={this.forceNextHoliday}><MdReplay /></NavigatorButton>]);
+        this.context.large?.current?.setChildren([<NavigatorButton size={NavigatorButtonSize.LARGE} label="Next background" onClick={this.forceNextHoliday}><MdReplay /></NavigatorButton>]);
     }
 
-    forceNextHoliday(): void {
-        const nextHoliday = getNextHoliday(this.state.background);
-        this.setState({background: nextHoliday});
-        this.props.switchBackground(nextHoliday);
-    }
-    
-    addExtraButton() {
-        const smallNavigator: Navigator = this.context.small.current;
-        const largeNavigator: Navigator = this.context.large.current;
-        if (!this.state.extraButton) {
-            smallNavigator?.addChild(<NavigatorButton size={NavigatorButtonSize.SMALL} onClick={() => this.forceNextHoliday()}><MdReplay/></NavigatorButton>);
-            largeNavigator?.addChild(<NavigatorButton size={NavigatorButtonSize.LARGE} onClick={() => this.forceNextHoliday()}><MdReplay/></NavigatorButton>);
-            this.setState({extraButton: true});
-        }
+    componentWillUnmount() {
+        this.context.small?.current?.removeChildren();
+        this.context.large?.current?.removeChildren();
     }
 
-    removeExtraButtons() {
-        const smallNavigator: Navigator = this.context.small.current;
-        const largeNavigator: Navigator = this.context.large.current;
-        smallNavigator?.removeChildren();
-        largeNavigator?.removeChildren();
-        this.setState({extraButton: false});
-    }
+    private forceNextHoliday = () => this.props.switchBackground(getNextHoliday(this.props.background));
 
-    render () {
-        return <Background image={this.state.background.holiday} />
-    }
+    render() { return <div class="background-preview" aria-label="Background image" />; }
 }

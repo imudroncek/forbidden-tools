@@ -4,7 +4,7 @@
     width: 100%;
     max-width: 616px;
     box-sizing: border-box;
-    padding: 16px var(--page-gutter) calc(32px + env(safe-area-inset-bottom, 0px));
+    padding: var(--page-top) var(--page-gutter) calc(var(--page-bottom) + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     overscroll-behavior: contain;
     margin-inline: auto;
@@ -48,14 +48,11 @@
 .ruin-reroll { background: transparent; color: #282828; border: 1px solid #282828; border-radius: 4px; min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; font-size: 1.2em; cursor: pointer; }
 .ruin-reroll:disabled { opacity: .5; cursor: default; }
 
-@media (min-width: 500px) {
-    .ruin-page-scroll { padding-top: 60px; }
-}
 
 @media (orientation: landscape) and (min-width: 640px) {
     .ruin-page-scroll {
         max-width: none;
-        padding: 60px 16px 16px;
+        padding: var(--page-top) 16px var(--page-bottom);
     }
     .ruin-layout:not([hidden]) {
         display: grid;
@@ -111,4 +108,10 @@
         gap: 8px;
     }
     .ruins-buildings .result { margin-bottom: 0; }
+}
+
+@media (orientation: landscape) and (min-width: 640px) {
+    .landscape-top-right .ruin-actions { padding-left: 0; padding-right: 407px; text-align: left; }
+    .landscape-top-right .ruin-actions .ruin-name { justify-content: flex-start; text-align: left; }
+    .landscape-bottom-left .ruin-actions, .landscape-bottom-right .ruin-actions { padding-left: 0; }
 }

@@ -58,3 +58,9 @@
 .background-may4 {
   background-image: url(https://raw.githubusercontent.com/imudroncek/forbidden-tools/refs/heads/master/external/may4.png);
 }
+/* Keep the same equal page gutters and reserve the landscape navbar's edge. */
+.app { --page-top: 16px; --page-bottom: 32px; }
+@media (orientation: landscape) {
+  .app { --page-gutter: 16px; --page-top: 60px; --page-bottom: 16px; }
+  .app.landscape-bottom-left, .app.landscape-bottom-right { --page-top: 16px; --page-bottom: 60px; }
+}
