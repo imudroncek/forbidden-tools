@@ -4,7 +4,7 @@ import { SavedRuins } from './components/SavedRuins/SavedRuins';
 import { Links } from './components/Links/Links';
 import { Settings } from './components/Settings/Settings';
 import { NavigationSettings, loadNavigationSettings, saveNavigationSettings } from './common/navigationSettings';
-import { Navigator, NavigatorSize } from './components/Navigator/Navigator';
+import { Navigator } from './components/Navigator/Navigator';
 import { Ruins } from './components/Ruins/Ruins';
 import { Background } from './components/Background/Background';
 
@@ -16,8 +16,7 @@ import { Component, createRef } from 'preact';
 import { BackgroundSwitcher } from './components/Background/Switcher/BackgroundSwitcher';
 import { DateSpecificObject, getDateSpecificObject } from './common/common';
 
-const smallRef = createRef<Navigator>();
-const largeRef = createRef<Navigator>();
+const navigatorRef = createRef<Navigator>();
 
 interface Props {}
 
@@ -42,11 +41,10 @@ export class App extends Component<Props, State> {
 
 	render() {
 		return (
-			<div class={`app portrait-${this.state.navigation.portrait} landscape-${this.state.navigation.landscape}`}>
+			<div class="app">
 				<LocationProvider>
-					<Navigator size={NavigatorSize.SMALL} position={this.state.navigation.portrait} ref={smallRef} />
-					<Navigator size={NavigatorSize.LARGE} position={this.state.navigation.landscape} ref={largeRef} />
-					<NavigatorContext.Provider value={{small: smallRef, large: largeRef}}>
+					<Navigator position={this.state.navigation.position} ref={navigatorRef} />
+					<NavigatorContext.Provider value={{navigator: navigatorRef}}>
 						<ErrorBoundary>
 						<Router>
 							<Route path={appPath()} component={Home} message={this.state.background.message}/>

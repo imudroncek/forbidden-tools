@@ -14,10 +14,6 @@ export class Home extends Component<Props> {
   render() {
     return (
       <div class={"home background-blur rakkas-regular"}>
-        <div class="home-fog" aria-hidden="true">
-          <div class="home-fog-layer" />
-          <div class="home-fog-layer home-fog-layer-secondary" />
-        </div>
         <div class="home-rune" aria-hidden="true"><RuneCircle /></div>
         <div class={"title"}>
           <div class={"date-agnostic"}>

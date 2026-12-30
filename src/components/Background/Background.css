@@ -15,3 +15,14 @@
   z-index: 2;
   pointer-events: none;
 }
+
+/* Portrait keeps the foreground fade as before. In landscape the same
+   gradient is painted over the page tint, behind text and controls. */
+@media (orientation: landscape) {
+  .status-bar-gradient { display: none; }
+  .app .background-blur, .app .background-preview {
+    background-image: linear-gradient(to bottom, var(--status-bar-color, #1c6a73), transparent);
+    background-size: 100% calc(24px + env(safe-area-inset-top, 0px));
+    background-repeat: no-repeat;
+  }
+}

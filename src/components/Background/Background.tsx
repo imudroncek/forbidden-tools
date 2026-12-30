@@ -38,6 +38,7 @@ export class Background extends Component<Props, State> {
             const themeColor = toHex(overlay ? blendColor(color, overlay) : color);
             const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
             if (meta && meta.content.toLowerCase() !== themeColor) meta.content = themeColor;
+            document.documentElement.style.setProperty('--status-bar-color', themeColor);
             this.setState({themeColor});
         };
         if (!url) { apply(baseColor); return; }

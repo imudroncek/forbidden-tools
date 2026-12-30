@@ -29,40 +29,6 @@
 .home-rune .conjuring-inner { animation-duration: 45s; }
 .home-rune .conjuring-centre { animation: none; }
 
-/* Two translucent mist banks drift independently near the bottom. The mask
-   fades out the top of the effect, so it never reaches the status bar. */
-.home-fog {
-    position: absolute;
-    inset: 50% 0 0;
-    overflow: hidden;
-    pointer-events: none;
-    mask-image: linear-gradient(transparent, black 80%);
-}
-
-.home-fog-layer {
-    position: absolute;
-    inset: 0 -45% -20%;
-    background:
-        radial-gradient(ellipse at 30% 70%, rgba(233, 228, 213, .25), transparent 49%),
-        radial-gradient(ellipse at 76% 88%, rgba(213, 221, 218, .24), transparent 53%);
-    animation: home-fog-drift 32s ease-in-out infinite alternate;
-}
-.home-fog-layer-secondary {
-    background:
-        radial-gradient(ellipse at 68% 48%, rgba(233, 228, 213, .15), transparent 45%),
-        radial-gradient(ellipse at 19% 90%, rgba(213, 221, 218, .23), transparent 50%);
-    animation: home-fog-drift 43s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes home-fog-drift {
-    from { transform: translateX(-13%) scaleY(.85); }
-    to { transform: translateX(13%) scaleY(1.15); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .home-fog-layer { animation: none; }
-}
-
 .title {
     position: relative;
     color: white;

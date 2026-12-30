@@ -2,9 +2,9 @@ import { Component } from 'preact';
 import { MdImage } from 'react-icons/md';
 import { LocationProvider } from 'preact-iso';
 import { appPath } from '../../common/appPath';
-import { NavigationSettings, LandscapePosition, PortraitPosition } from '../../common/navigationSettings';
+import { NavigationSettings, NavigationPosition } from '../../common/navigationSettings';
 import { NavigatorContext, NavigatorContextType } from '../Navigator/Context/NavigatorContext';
-import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
+import { NavigatorButton } from '../Navigator/Button/NavigatorButton';
 import './Settings.css';
 
 interface Props {
@@ -18,25 +18,19 @@ class BackgroundAction extends Component<{onOpen: () => void}> {
     declare context: NavigatorContextType;
 
     componentDidMount() {
-        this.context.small?.current?.setChildren([<NavigatorButton size={NavigatorButtonSize.SMALL} label="Show background image" onClick={this.open}><MdImage /></NavigatorButton>]);
-        this.context.large?.current?.setChildren([<NavigatorButton size={NavigatorButtonSize.LARGE} label="Show background image" onClick={this.open}><MdImage /></NavigatorButton>]);
+        this.context.navigator?.current?.setChildren([<NavigatorButton label="Show background image" onClick={this.open}><MdImage /></NavigatorButton>]);
     }
 
     componentWillUnmount() {
-        this.context.small?.current?.removeChildren();
-        this.context.large?.current?.removeChildren();
+        this.context.navigator?.current?.removeChildren();
     }
 
     private open = () => this.props.onOpen();
     render() { return null; }
 }
 
-const portraitPositions: {value: PortraitPosition; label: string}[] = [
+const positions: {value: NavigationPosition; label: string}[] = [
     {value: 'left', label: 'Left'}, {value: 'right', label: 'Right'}
-];
-const landscapePositions: {value: LandscapePosition; label: string}[] = [
-    {value: 'top-left', label: 'Top left'}, {value: 'top-right', label: 'Top right'},
-    {value: 'bottom-left', label: 'Bottom left'}, {value: 'bottom-right', label: 'Bottom right'}
 ];
 
 export class Settings extends Component<Props> {
@@ -50,19 +44,8 @@ export class Settings extends Component<Props> {
                 <h2>Settings</h2>
                 <section aria-label="Navigation position" class="settings-section">
                     <h3>Navigation position</h3>
-                    <div class="settings-position-groups">
-                        <div>
-                            <div class="settings-label">Portrait</div>
-                            <div class="settings-positions" role="group" aria-label="Portrait navigation position">
-                                {portraitPositions.map(({value, label}) => <button key={value} type="button" aria-pressed={navigation.portrait === value} onClick={() => onChange({...navigation, portrait: value})}>{label}</button>)}
-                            </div>
-                        </div>
-                        <div>
-                            <div class="settings-label">Landscape</div>
-                            <div class="settings-positions" role="group" aria-label="Landscape navigation position">
-                                {landscapePositions.map(({value, label}) => <button key={value} type="button" aria-pressed={navigation.landscape === value} onClick={() => onChange({...navigation, landscape: value})}>{label}</button>)}
-                            </div>
-                        </div>
+                    <div class="settings-positions" role="group" aria-label="Navigation position">
+                        {positions.map(({value, label}) => <button key={value} type="button" aria-pressed={navigation.position === value} onClick={() => onChange({position: value})}>{label}</button>)}
                     </div>
                 </section>
                 <div class="settings-version"><span>Version</span><span>v{__APP_VERSION__}</span></div>

@@ -7,8 +7,7 @@ import { RuinLayout, RuinResultCard } from '../RuinLayout/RuinLayout';
 import { ProgressOverlay } from '../ProgressOverlay/ProgressOverlay';
 import { Component } from 'preact';
 import { NavigatorContext } from '../Navigator/Context/NavigatorContext';
-import { Navigator } from '../Navigator/Navigator';
-import { NavigatorButton, NavigatorButtonSize } from '../Navigator/Button/NavigatorButton';
+import { NavigatorButton } from '../Navigator/Button/NavigatorButton';
 import { RuinResult, copyResults, nextRuinName, takeRuinForEditing } from '../../common/ruinModel';
 import { getRuin, listRuins, newRuin, saveRuin } from '../../common/ruinStorage';
 import { bundledRuinData, generateRuinResults, loadRuinData, rerollRuinResult } from '../../common/ruinGenerator';
@@ -82,29 +81,23 @@ export class Ruins extends Component<Props, State> {
 
     discardRuin() {
         // The collection is the only landing page for the ruin tool.
-        this.context.large?.current?.navigateTo('saved-ruins');
+        this.context.navigator?.current?.navigateTo('saved-ruins');
     }
 
     removeExtraButtons() {
-        const smallNavigator: Navigator = this.context.small.current;
-        const largeNavigator: Navigator = this.context.large.current;
-        smallNavigator?.removeChildren();
-        largeNavigator?.removeChildren();
+        this.context.navigator?.current?.removeChildren();
     }
 
     addExtraButtons() {
-        const smallNavigator: Navigator = this.context.small.current;
-        const largeNavigator: Navigator = this.context.large.current;
-        const actions = (size: NavigatorButtonSize) => [
-            <NavigatorButton size={size} label="Regenerate ruin" disabled={this.state.busy} onClick={() => this.reGenerateRuin()}><MdReplay /></NavigatorButton>,
-            <NavigatorButton size={size} label="Discard ruin" disabled={this.state.busy} onClick={() => this.discardRuin()}><MdClear /></NavigatorButton>,
-            <NavigatorButton size={size} label="Save ruin" disabled={this.state.busy} onClick={() => {
+        const actions = [
+            <NavigatorButton label="Regenerate ruin" disabled={this.state.busy} onClick={() => this.reGenerateRuin()}><MdReplay /></NavigatorButton>,
+            <NavigatorButton label="Discard ruin" disabled={this.state.busy} onClick={() => this.discardRuin()}><MdClear /></NavigatorButton>,
+            <NavigatorButton label="Save ruin" disabled={this.state.busy} onClick={() => {
                 if (this.state.savedId) this.setState({savePopup: true, status: ""});
                 else void this.persist(false);
             }}><MdSave /></NavigatorButton>
         ];
-        smallNavigator?.setChildren(actions(NavigatorButtonSize.SMALL).reverse());
-        largeNavigator?.setChildren(actions(NavigatorButtonSize.LARGE));
+        this.context.navigator?.current?.setChildren(actions.reverse());
     }
 
     async reGenerateRuin() {

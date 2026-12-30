@@ -1,15 +1,11 @@
 .navigator {
-    background-color: #FEDC97;
     color: #282828;
     position: absolute;
     z-index: 10;
     display: flex;
     box-sizing: border-box;
-}
 
-/* The extra 50px extends the original shadow beyond the edge of the screen.
-   Portrait buttons extend their own surface only, leaving the other items narrow. */
-.navigator-small {
+    /* The extra 50px extends the original shadow beyond the screen. */
     width: max-content;
     max-width: calc(100% + 50px);
     bottom: -50px;
@@ -22,7 +18,7 @@
 }
 /* The narrow spine fills the separator gaps and extends offscreen. Its top
    starts inside the first button so its edge cannot create a notch. */
-.navigator-small::before {
+.navigator::before {
     content: '';
     position: absolute;
     inset: 6px 0 0 auto;
@@ -32,60 +28,41 @@
     pointer-events: none;
 }
 
-.navigator-small.navigator-left {
+.navigator.navigator-left {
     right: auto;
     left: -50px;
     padding: 0 0 50px 50px;
     filter: drop-shadow(2px -2px 6px #282828);
 }
-.navigator-small.navigator-left::before { inset: 6px auto 0 0; }
+.navigator.navigator-left::before { inset: 6px auto 0 0; }
 
 /* Use a solid button from icon to screen edge, not a transparent extension
    layered over the spine. Only the inward corners should be rounded. */
-.navigator-small .navigator-button {
+.navigator .navigator-button {
     background-color: #FEDC97;
     max-width: 100%;
     border-radius: 0;
 }
-.navigator-small .navigator-button:focus-visible,
-.navigator-small.navigator-show-labels .navigator-button {
+.navigator .navigator-button:focus-visible,
+.navigator.navigator-show-labels .navigator-button {
     border-radius: 6px 0 0 6px;
 }
-.navigator-small.navigator-left .navigator-button:focus-visible,
-.navigator-small.navigator-left.navigator-show-labels .navigator-button {
+.navigator.navigator-left .navigator-button:focus-visible,
+.navigator.navigator-left.navigator-show-labels .navigator-button {
     border-radius: 0 6px 6px 0;
 }
 @media (hover: hover) {
-    .navigator-small .navigator-button:hover { border-radius: 6px 0 0 6px; }
-    .navigator-small.navigator-left .navigator-button:hover { border-radius: 0 6px 6px 0; }
+    .navigator .navigator-button:hover { border-radius: 6px 0 0 6px; }
+    .navigator.navigator-left .navigator-button:hover { border-radius: 0 6px 6px 0; }
 }
-.navigator-small .slot { max-width: 100%; }
-.navigator-small .slot:first-child:empty + .slot .navigator-button:first-child,
-.navigator-small .slot:first-child .navigator-button:first-child { border-top-left-radius: 6px; }
-.navigator-small.navigator-left .slot:first-child:empty + .slot .navigator-button:first-child,
-.navigator-small.navigator-left .slot:first-child .navigator-button:first-child {
+.navigator .slot { max-width: 100%; }
+.navigator .slot:last-child .navigator-button:first-child,
+.navigator-scroll:has(.slot:last-child:empty) .slot-main .navigator-button:first-child { border-top-left-radius: 6px; }
+.navigator.navigator-left .slot:last-child .navigator-button:first-child,
+.navigator-left .navigator-scroll:has(.slot:last-child:empty) .slot-main .navigator-button:first-child {
     border-top-left-radius: 0;
     border-top-right-radius: 6px;
 }
-
-.navigator-large {
-    max-width: calc(100% + 50px);
-    left: -50px;
-    top: -50px;
-    padding: 50px 0 0 50px;
-    border-radius: 0 0 5px 0;
-    box-shadow: 2px 2px 10px 1px;
-    flex-direction: row;
-}
-.navigator-large.navigator-top-right, .navigator-large.navigator-bottom-right {
-    left: auto; right: -50px;
-    padding: 50px 50px 0 0;
-    border-radius: 0 0 0 5px;
-    box-shadow: -2px 2px 10px 1px;
-}
-.navigator-large.navigator-bottom-left, .navigator-large.navigator-bottom-right { top: auto; bottom: -50px; padding-top: 0; padding-bottom: 50px; }
-.navigator-large.navigator-bottom-left { border-radius: 0 5px 0 0; box-shadow: 2px -2px 10px 1px; }
-.navigator-large.navigator-bottom-right { border-radius: 5px 0 0 0; box-shadow: -2px -2px 10px 1px; }
 
 /* Only the visible part scrolls. Even a short screen can reach all actions. */
 .navigator-scroll {
@@ -95,8 +72,10 @@
     overscroll-behavior: contain;
     scrollbar-width: none;
 }
-.navigator-small .navigator-scroll {
-    flex-direction: column;
+.navigator .navigator-scroll {
+    /* Start at the bottom on short screens, keeping the main routes and toggle
+       accessible; scroll up for contextual actions. */
+    flex-direction: column-reverse;
     max-height: calc(100vh - env(safe-area-inset-top, 0px));
     max-height: calc(100dvh - env(safe-area-inset-top, 0px));
     overflow-y: auto;
@@ -104,18 +83,7 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
     box-sizing: border-box;
 }
-.navigator-small .navigator-scroll, .navigator-small .slot { align-items: flex-end; }
-.navigator-small.navigator-left .navigator-scroll, .navigator-small.navigator-left .slot { align-items: flex-start; }
-.navigator-small .separator-small { align-self: flex-end; margin-inline: 7px; }
-.navigator-small.navigator-left .separator-small { align-self: flex-start; }
-.navigator-large .navigator-scroll {
-    flex-direction: row;
-    overflow-x: auto;
-    overflow-y: hidden;
-}
-.navigator-large.navigator-top-right .navigator-scroll, .navigator-large.navigator-bottom-right .navigator-scroll,
-.navigator-large.navigator-top-right .slot, .navigator-large.navigator-bottom-right .slot { flex-direction: row-reverse; }
-
-/* The portrait routes and contextual actions remain visible at all times. */
-@media (orientation: portrait) { .navigator-large { display: none; } }
-@media (orientation: landscape) { .navigator-small { display: none; } }
+.navigator .navigator-scroll, .navigator .slot { align-items: flex-end; }
+.navigator.navigator-left .navigator-scroll, .navigator.navigator-left .slot { align-items: flex-start; }
+.navigator .separator { align-self: flex-end; margin-inline: 7px; }
+.navigator.navigator-left .separator { align-self: flex-start; }
