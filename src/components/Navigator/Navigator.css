@@ -7,17 +7,37 @@
     box-sizing: border-box;
 }
 
-/* Extend the surface past the screen edges so the shadow never ends abruptly.
-   Padding replaces the old off-screen dummy button; it cannot receive focus. */
+/* The extra 50px extends the original shadow beyond the edge of the screen.
+   Portrait buttons extend their own surface only, leaving the other items narrow. */
 .navigator-small {
-    width: 100px;
+    width: max-content;
+    max-width: calc(100% + 50px);
     bottom: -50px;
     right: -50px;
     padding: 0 50px 50px 0;
-    border-radius: 5px 0 0 0;
-    box-shadow: -2px -2px 10px 1px;
+    background: transparent;
     flex-direction: column;
 }
+.navigator-small::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 100px;
+    background: #FEDC97;
+    border-radius: 5px 0 0 0;
+    box-shadow: -2px -2px 10px 1px #282828;
+    z-index: -1;
+    pointer-events: none;
+}
+.navigator-small.navigator-left { right: auto; left: -50px; padding: 0 0 50px 50px; }
+.navigator-small.navigator-left::before { inset: 0 auto 0 0; border-radius: 0 5px 0 0; box-shadow: 2px -2px 10px 1px #282828; }
+.navigator-small .navigator-button {
+    background: linear-gradient(to right, #FEDC97 0 calc(100% - 50px), transparent calc(100% - 50px));
+}
+.navigator-small.navigator-left .navigator-button {
+    background: linear-gradient(to left, #FEDC97 0 calc(100% - 50px), transparent calc(100% - 50px));
+}
+
 .navigator-large {
     max-width: calc(100% + 50px);
     left: -50px;
@@ -27,6 +47,15 @@
     box-shadow: 2px 2px 10px 1px;
     flex-direction: row;
 }
+.navigator-large.navigator-top-right, .navigator-large.navigator-bottom-right {
+    left: auto; right: -50px;
+    padding: 50px 50px 0 0;
+    border-radius: 0 0 0 5px;
+    box-shadow: -2px 2px 10px 1px;
+}
+.navigator-large.navigator-bottom-left, .navigator-large.navigator-bottom-right { top: auto; bottom: -50px; padding-top: 0; padding-bottom: 50px; }
+.navigator-large.navigator-bottom-left { border-radius: 0 5px 0 0; box-shadow: 2px -2px 10px 1px; }
+.navigator-large.navigator-bottom-right { border-radius: 5px 0 0 0; box-shadow: -2px -2px 10px 1px; }
 
 /* Only the visible part scrolls. Even a short screen can reach all actions. */
 .navigator-scroll {
@@ -45,35 +74,42 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
     box-sizing: border-box;
 }
+.navigator-small .navigator-scroll, .navigator-small .slot { align-items: flex-end; }
+.navigator-small.navigator-left .navigator-scroll, .navigator-small.navigator-left .slot { align-items: flex-start; }
+.navigator-small .separator-small { align-self: flex-end; margin-inline: 7px; }
+.navigator-small.navigator-left .separator-small { align-self: flex-start; }
 .navigator-large .navigator-scroll {
     flex-direction: row;
     overflow-x: auto;
     overflow-y: hidden;
 }
+.navigator-large.navigator-top-right .navigator-scroll, .navigator-large.navigator-bottom-right .navigator-scroll,
+.navigator-large.navigator-top-right .slot, .navigator-large.navigator-bottom-right .slot { flex-direction: row-reverse; }
 
-/* The three route buttons slide into and out of view, while contextual actions
-   and the toggle move with the top edge of the bottom-anchored navigator. */
+/* Preserve the animated collapse. A long press temporarily reveals all labels
+   and the routes even if the portrait navigation is normally collapsed. */
 .navigator-small .slot-main {
     max-height: 50px;
     overflow: hidden;
     transition: max-height 1s ease;
 }
-.navigator-small.navigator-extended .slot-main {
-    max-height: 200px;
-}
+.navigator-small.navigator-extended .slot-main, .navigator-small.navigator-show-labels .slot-main { max-height: 200px; }
+.navigator-small.navigator-show-labels .slot-main { transition-duration: .23s; }
 .navigator-small:not(.navigator-extended) .slot-main .navigator-button:not(.navigator-toggle) {
     visibility: hidden;
     pointer-events: none;
     transition: visibility 0s 1s;
 }
-.navigator-small.navigator-extended .slot-main .navigator-button:not(.navigator-toggle) {
+.navigator-small.navigator-extended .slot-main .navigator-button:not(.navigator-toggle),
+.navigator-small.navigator-show-labels .slot-main .navigator-button:not(.navigator-toggle) {
     visibility: visible;
+    pointer-events: auto;
+    transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
     .navigator-small .slot-main,
-    .navigator-small:not(.navigator-extended) .slot-main .navigator-button:not(.navigator-toggle) {
-        transition: none;
-    }
+    .navigator-small.navigator-show-labels .slot-main,
+    .navigator-small:not(.navigator-extended) .slot-main .navigator-button:not(.navigator-toggle) { transition: none; }
 }
-@media (max-width: 499px) { .navigator-large { display: none; } }
-@media (min-width: 500px) { .navigator-small { display: none; } }
+@media (orientation: portrait) { .navigator-large { display: none; } }
+@media (orientation: landscape) { .navigator-small { display: none; } }

@@ -1,0 +1,29 @@
+.settings-page {
+    background-color: hsla(0, 0%, 16%, .533);
+    color: white;
+    height: 100%;
+    width: 100%;
+}
+.settings-content {
+    box-sizing: border-box;
+    max-width: 616px;
+    margin: auto;
+    height: 100%;
+    overflow-y: auto;
+    padding: var(--page-top, 16px) var(--page-gutter) var(--page-bottom, 16px);
+    text-align: left;
+    scrollbar-width: none;
+}
+.settings-content h2 { font-size: 1.8em; margin: 0 0 16px; }
+.settings-section { border: 2px solid white; border-radius: 5px; padding: 12px; }
+.settings-section h3 { font-size: 1.4em; margin: 0 0 12px; padding-bottom: 5px; border-bottom: 1px solid white; }
+.settings-label { font-size: 1.2em; margin: 12px 0 5px; }
+.settings-positions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.settings-positions button { min-height: 44px; padding: 5px; }
+.settings-positions button[aria-pressed='true'] { background: white; color: #282828; border-color: white; }
+.settings-version { display: flex; justify-content: space-between; gap: 12px; margin: 16px 0; }
+
+@media (orientation: landscape) and (min-width: 640px) {
+    .settings-position-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .settings-label { margin-top: 0; }
+}
