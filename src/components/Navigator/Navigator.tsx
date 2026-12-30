@@ -15,7 +15,6 @@ interface Props {
 }
 
 interface State {
-    style: string;
     extended: boolean;
     showLabels: boolean;
 }
@@ -30,13 +29,10 @@ export enum NavigatorSize {
     LARGE
 }
 
-const defaultStyle = "navigator navigator-small";
-
 export class Navigator extends Component<Props, State> {
     constructor(props: Props) {
         super(props);
         this.state = {
-            style: defaultStyle,
             extended: false,
             showLabels: false
         }
@@ -46,8 +42,6 @@ export class Navigator extends Component<Props, State> {
 
     mainRef = createRef<NavigatorSlot>();
     extraRef = createRef<NavigatorSlot>();
-    collapseButton = createRef<NavigatorButton>();
-    extendButton = createRef<NavigatorButton>();
 
     addChild(child: VNode<NavigatorButton>) {
         this.extraRef.current?.addChild(child);
@@ -64,7 +58,7 @@ export class Navigator extends Component<Props, State> {
     private holdTimer?: ReturnType<typeof setTimeout>;
     private longPress = false;
 
-    /** Holding the toggle reveals labels without changing the saved collapse state. */
+    /** Holding the same toggle reveals labels in either navbar state. */
     private startHold = (event: JSX.TargetedPointerEvent<HTMLButtonElement>) => {
         if (event.button !== 0 || !event.isPrimary) return;
         this.longPress = false;
@@ -88,12 +82,7 @@ export class Navigator extends Component<Props, State> {
             return;
         }
         const extended = this.state.extended;
-        this.setState({
-            style: `${defaultStyle} navigator-${extended ? "collapsed" : "extended"}`,
-            extended: !extended
-        });
-        this.collapseButton.current?.switch();
-        this.extendButton.current?.switch();
+        this.setState({extended: !extended});
     }
 
     navigateTo(page: string) {
@@ -108,12 +97,16 @@ export class Navigator extends Component<Props, State> {
     getNavigator() {
         if (this.props.size === NavigatorSize.SMALL) {
             return (
-                <div class={`${this.state.style} navigator-${this.props.position}${this.state.showLabels ? ' navigator-show-labels' : ''}`}>
+                <div class={`navigator navigator-small navigator-${this.state.extended ? 'extended' : 'collapsed'} navigator-${this.props.position}${this.state.showLabels ? ' navigator-show-labels' : ''}`}>
                     <div class="navigator-scroll">
                         <NavigatorSlot size={NavigatorButtonSize.SMALL} type={NavigatorSlotType.EXTRA} ref={this.extraRef} />
                         <NavigatorSlot size={NavigatorButtonSize.SMALL} type={NavigatorSlotType.MAIN} ref={this.mainRef} >
-                            <NavigatorButton ref={this.collapseButton} toggle label="Collapse navigation" hidden={!this.state.extended} size={NavigatorButtonSize.SMALL} onPointerDown={this.startHold} onPointerUp={this.endHold} onPointerCancel={this.endHold} onLostPointerCapture={this.endHold} onClick={() => this.arrowClicked()}><MdOutlineKeyboardArrowDown/></NavigatorButton>
-                            <NavigatorButton ref={this.extendButton} toggle label="Expand navigation" hidden={this.state.extended} size={NavigatorButtonSize.SMALL} onPointerDown={this.startHold} onPointerUp={this.endHold} onPointerCancel={this.endHold} onLostPointerCapture={this.endHold} onClick={() => this.arrowClicked()}><MdOutlineKeyboardArrowUp/></NavigatorButton>
+                            <NavigatorButton toggle label={this.state.extended ? "Collapse navigation" : "Expand navigation"}
+                                expanded={this.state.extended} size={NavigatorButtonSize.SMALL}
+                                onPointerDown={this.startHold} onPointerUp={this.endHold} onPointerCancel={this.endHold}
+                                onLostPointerCapture={this.endHold} onClick={() => this.arrowClicked()}>
+                                {this.state.extended ? <MdOutlineKeyboardArrowDown /> : <MdOutlineKeyboardArrowUp />}
+                            </NavigatorButton>
                             <NavigatorButton size={NavigatorButtonSize.SMALL} label="Saved ruins" onClick={() => this.navigateTo('saved-ruins')}><MdCastle/></NavigatorButton>
                             <NavigatorButton size={NavigatorButtonSize.SMALL} label="Links" onClick={() => this.navigateTo('links')}><MdPublic/></NavigatorButton>
                             <NavigatorButton size={NavigatorButtonSize.SMALL} label="Settings" onClick={() => this.navigateTo('settings')}><MdSettings/></NavigatorButton>

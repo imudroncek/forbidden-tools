@@ -1,12 +1,12 @@
 import { Component, createRef } from 'preact';
-import { coverTopStrip, parseComputedColor, RGB, toHex } from '../../common/themeColor';
+import { blendColor, coverTopStrip, parseComputedColor, RGB, toHex } from '../../common/themeColor';
 import { backgroundFallbackColor } from '../../common/backgroundPalette';
 import './Background.css';
 
 interface Props { image: string; }
 interface State { themeColor: string; }
 
-/** Resolve the status bar color once per selected image, independent of page overlays. */
+/** Resolve the status bar color once per selected image, using the standard page tint rather than the animated overlay. */
 export class Background extends Component<Props, State> {
     state: State = {themeColor: '#1c6a73'};
     private backgroundRef = createRef<HTMLDivElement>();
@@ -26,14 +26,16 @@ export class Background extends Component<Props, State> {
         const generation = ++this.generation;
         const width = element.clientWidth || window.innerWidth;
         const height = element.clientHeight || window.innerHeight;
-        const base = parseComputedColor(getComputedStyle(document.documentElement).backgroundColor);
+        const rootStyle = getComputedStyle(document.documentElement);
+        const base = parseComputedColor(rootStyle.backgroundColor);
+        const overlay = parseComputedColor(rootStyle.getPropertyValue('--page-overlay-color').trim());
         const baseColor: RGB = base ? [base[0], base[1], base[2]] : [28, 106, 115];
         const palette = backgroundFallbackColor(this.props.image, width / height);
         const url = getComputedStyle(element).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
         const apply = (color: RGB) => {
             // A slower, previously selected image must never override the current one.
             if (generation !== this.generation) return;
-            const themeColor = toHex(color);
+            const themeColor = toHex(overlay ? blendColor(color, overlay) : color);
             const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
             if (meta && meta.content.toLowerCase() !== themeColor) meta.content = themeColor;
             this.setState({themeColor});

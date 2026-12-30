@@ -1,5 +1,5 @@
 .settings-page {
-    background-color: hsla(0, 0%, 16%, .533);
+    background-color: var(--page-overlay-color);
     color: white;
     height: 100%;
     width: 100%;

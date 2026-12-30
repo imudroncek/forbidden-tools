@@ -5,6 +5,7 @@
 
   color: #282828;
   background-color: #1C6A73;
+  --page-overlay-color: rgba(41, 41, 41, .533);
   /* background-color: #A9D1C1; */
 
   font-synthesis: none;
@@ -26,12 +27,14 @@
 }
 
 html {
-  overscroll-behavior: none;
+  /* Allow native vertical pull-to-refresh, but keep horizontal overscroll disabled. */
+  overscroll-behavior: none auto;
   overflow: hidden;
 }
 
 body {
-  overscroll-behavior: none;
+  /* Allow native vertical pull-to-refresh, but keep horizontal overscroll disabled. */
+  overscroll-behavior: none auto;
   margin: 0;
   display: flex;
   place-items: center;
