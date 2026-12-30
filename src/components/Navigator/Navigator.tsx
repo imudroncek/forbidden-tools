@@ -74,13 +74,14 @@ export class Navigator extends Component<Props, State> {
                     <div class="navigator-scroll">
                         <NavigatorSlot size={NavigatorButtonSize.SMALL} type={NavigatorSlotType.EXTRA} ref={this.extraRef} />
                         <NavigatorSlot size={NavigatorButtonSize.SMALL} type={NavigatorSlotType.MAIN} ref={this.mainRef} >
+                            <NavigatorButton size={NavigatorButtonSize.SMALL} label="Saved ruins" onClick={() => this.navigateTo('saved-ruins')}><MdCastle/></NavigatorButton>
+                            <NavigatorButton size={NavigatorButtonSize.SMALL} label="Links" onClick={() => this.navigateTo('links')}><MdPublic/></NavigatorButton>
+                            <NavigatorButton size={NavigatorButtonSize.SMALL} label="Settings" onClick={() => this.navigateTo('settings')}><MdSettings/></NavigatorButton>
+                            <div class="separator separator-small" aria-hidden="true" />
                             <NavigatorButton toggle label={this.state.showLabels ? "Hide navigation labels" : "Show navigation labels"}
                                 expanded={this.state.showLabels} size={NavigatorButtonSize.SMALL} onClick={this.toggleLabels}>
                                 {pointsRight ? <MdOutlineKeyboardArrowRight /> : <MdOutlineKeyboardArrowLeft />}
                             </NavigatorButton>
-                            <NavigatorButton size={NavigatorButtonSize.SMALL} label="Saved ruins" onClick={() => this.navigateTo('saved-ruins')}><MdCastle/></NavigatorButton>
-                            <NavigatorButton size={NavigatorButtonSize.SMALL} label="Links" onClick={() => this.navigateTo('links')}><MdPublic/></NavigatorButton>
-                            <NavigatorButton size={NavigatorButtonSize.SMALL} label="Settings" onClick={() => this.navigateTo('settings')}><MdSettings/></NavigatorButton>
                         </NavigatorSlot>
                     </div>
                 </div>      

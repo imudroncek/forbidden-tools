@@ -1,31 +1,70 @@
-/* Animate the tint rather than the whole page background. The first 24px
-   match the fixed status-bar transition, and the next 76px gradually join the
-   breathing artwork. Safe-area insets keep that same fade below a cutout. */
-@property --home-overlay-opacity {
-    syntax: '<number>';
-    inherits: false;
-    initial-value: .533;
-}
-
 .home {
-    --home-overlay-opacity: .533;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     background: var(--page-overlay-color);
-    background: linear-gradient(to bottom,
-        var(--page-overlay-color) 0,
-        var(--page-overlay-color) calc(24px + env(safe-area-inset-top, 0px)),
-        hsla(0, 0%, 16%, var(--home-overlay-opacity)) calc(100px + env(safe-area-inset-top, 0px)));
     width: 100%;
     height: 100%;
     align-content: center;
-    animation: backgroundOpacity 15s infinite;
 }
 
-@keyframes backgroundOpacity {
-    0%, 100% { --home-overlay-opacity: .9; }
-    50% { --home-overlay-opacity: .5; }
+/* Keep all motion away from the top status-bar blend. The existing artwork
+   and page tint remain static. The rune is centred behind the title. */
+.home-rune {
+    position: absolute;
+    inset: 15% 0;
+    display: grid;
+    place-items: center;
+    color: #FEDC97;
+    opacity: .25;
+    pointer-events: none;
+}
+
+.home-rune .conjuring-circle {
+    width: min(78vw, 65vh, 500px);
+    width: min(78vw, 65dvh, 500px);
+    filter: none;
+}
+.home-rune .conjuring-outer { animation-duration: 65s; }
+.home-rune .conjuring-inner { animation-duration: 45s; }
+.home-rune .conjuring-centre { animation: none; }
+
+/* Two translucent mist banks drift independently near the bottom. The mask
+   fades out the top of the effect, so it never reaches the status bar. */
+.home-fog {
+    position: absolute;
+    inset: 50% 0 0;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent, black 80%);
+}
+
+.home-fog-layer {
+    position: absolute;
+    inset: 0 -45% -20%;
+    background:
+        radial-gradient(ellipse at 30% 70%, rgba(233, 228, 213, .25), transparent 49%),
+        radial-gradient(ellipse at 76% 88%, rgba(213, 221, 218, .24), transparent 53%);
+    animation: home-fog-drift 32s ease-in-out infinite alternate;
+}
+.home-fog-layer-secondary {
+    background:
+        radial-gradient(ellipse at 68% 48%, rgba(233, 228, 213, .15), transparent 45%),
+        radial-gradient(ellipse at 19% 90%, rgba(213, 221, 218, .23), transparent 50%);
+    animation: home-fog-drift 43s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes home-fog-drift {
+    from { transform: translateX(-13%) scaleY(.85); }
+    to { transform: translateX(13%) scaleY(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-fog-layer { animation: none; }
 }
 
 .title {
+    position: relative;
     color: white;
     width: fit-content;
     justify-self: center;
