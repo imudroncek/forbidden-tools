@@ -17,25 +17,55 @@
     padding: 0 50px 50px 0;
     background: transparent;
     flex-direction: column;
+    /* Shadow the combined alpha silhouette, including every sliding button. */
+    filter: drop-shadow(-2px -2px 6px #282828);
 }
+/* The narrow spine fills the separator gaps and extends offscreen. Its top
+   starts inside the first button so its edge cannot create a notch. */
 .navigator-small::before {
     content: '';
     position: absolute;
-    inset: 0 0 0 auto;
+    inset: 6px 0 0 auto;
     width: 100px;
     background: #FEDC97;
-    border-radius: 5px 0 0 0;
-    box-shadow: -2px -2px 10px 1px #282828;
     z-index: -1;
     pointer-events: none;
 }
-.navigator-small.navigator-left { right: auto; left: -50px; padding: 0 0 50px 50px; }
-.navigator-small.navigator-left::before { inset: 0 auto 0 0; border-radius: 0 5px 0 0; box-shadow: 2px -2px 10px 1px #282828; }
-.navigator-small .navigator-button {
-    background: linear-gradient(to right, #FEDC97 0 calc(100% - 50px), transparent calc(100% - 50px));
+
+.navigator-small.navigator-left {
+    right: auto;
+    left: -50px;
+    padding: 0 0 50px 50px;
+    filter: drop-shadow(2px -2px 6px #282828);
 }
-.navigator-small.navigator-left .navigator-button {
-    background: linear-gradient(to left, #FEDC97 0 calc(100% - 50px), transparent calc(100% - 50px));
+.navigator-small.navigator-left::before { inset: 6px auto 0 0; }
+
+/* Use a solid button from icon to screen edge, not a transparent extension
+   layered over the spine. Only the inward corners should be rounded. */
+.navigator-small .navigator-button {
+    background-color: #FEDC97;
+    max-width: 100%;
+    border-radius: 0;
+}
+.navigator-small .navigator-button:focus-visible,
+.navigator-small.navigator-show-labels .navigator-button {
+    border-radius: 6px 0 0 6px;
+}
+.navigator-small.navigator-left .navigator-button:focus-visible,
+.navigator-small.navigator-left.navigator-show-labels .navigator-button {
+    border-radius: 0 6px 6px 0;
+}
+@media (hover: hover) {
+    .navigator-small .navigator-button:hover { border-radius: 6px 0 0 6px; }
+    .navigator-small.navigator-left .navigator-button:hover { border-radius: 0 6px 6px 0; }
+}
+.navigator-small .slot { max-width: 100%; }
+.navigator-small .slot:first-child:empty + .slot .navigator-button:first-child,
+.navigator-small .slot:first-child .navigator-button:first-child { border-top-left-radius: 6px; }
+.navigator-small.navigator-left .slot:first-child:empty + .slot .navigator-button:first-child,
+.navigator-small.navigator-left .slot:first-child .navigator-button:first-child {
+    border-top-left-radius: 0;
+    border-top-right-radius: 6px;
 }
 
 .navigator-large {
