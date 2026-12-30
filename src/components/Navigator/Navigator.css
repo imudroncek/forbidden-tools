@@ -86,27 +86,6 @@
 .navigator-large.navigator-top-right .navigator-scroll, .navigator-large.navigator-bottom-right .navigator-scroll,
 .navigator-large.navigator-top-right .slot, .navigator-large.navigator-bottom-right .slot { flex-direction: row-reverse; }
 
-/* Preserve the animated collapse. Label expansion is independent of route
-   visibility, so holding the toggle also works with a collapsed navbar. */
-.navigator-small .slot-main {
-    max-height: 50px;
-    overflow: hidden;
-    transition: max-height 1s ease;
-}
-.navigator-small.navigator-extended .slot-main { max-height: 200px; }
-.navigator-small:not(.navigator-extended) .slot-main .navigator-button:not(.navigator-toggle) {
-    visibility: hidden;
-    pointer-events: none;
-    transition: visibility 0s 1s;
-}
-.navigator-small.navigator-extended .slot-main .navigator-button:not(.navigator-toggle) {
-    visibility: visible;
-    pointer-events: auto;
-    transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-    .navigator-small .slot-main,
-    .navigator-small:not(.navigator-extended) .slot-main .navigator-button:not(.navigator-toggle) { transition: none; }
-}
+/* The portrait routes and contextual actions remain visible at all times. */
 @media (orientation: portrait) { .navigator-large { display: none; } }
 @media (orientation: landscape) { .navigator-small { display: none; } }

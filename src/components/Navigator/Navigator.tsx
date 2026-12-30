@@ -1,6 +1,6 @@
 import { LocationProvider } from 'preact-iso';
-import { Component, createRef, RefObject, VNode, JSX } from 'preact';
-import { MdOutlineKeyboardArrowUp, MdOutlineKeyboardArrowDown, MdPublic, MdSettings, MdCastle } from 'react-icons/md';
+import { Component, createRef, RefObject, VNode } from 'preact';
+import { MdOutlineKeyboardArrowLeft, MdOutlineKeyboardArrowRight, MdPublic, MdSettings, MdCastle } from 'react-icons/md';
 import { NavigatorButton, NavigatorButtonSize } from './Button/NavigatorButton';
 import { NavigatorSlot, NavigatorSlotType } from './Slot/NavigatorSlot';
 
@@ -15,7 +15,6 @@ interface Props {
 }
 
 interface State {
-    extended: boolean;
     showLabels: boolean;
 }
 
@@ -33,7 +32,6 @@ export class Navigator extends Component<Props, State> {
     constructor(props: Props) {
         super(props);
         this.state = {
-            extended: false,
             showLabels: false
         }
     }
@@ -55,35 +53,8 @@ export class Navigator extends Component<Props, State> {
         this.extraRef.current?.removeChildren();
     }
 
-    private holdTimer?: ReturnType<typeof setTimeout>;
-    private longPress = false;
-
-    /** Holding the same toggle reveals labels in either navbar state. */
-    private startHold = (event: JSX.TargetedPointerEvent<HTMLButtonElement>) => {
-        if (event.button !== 0 || !event.isPrimary) return;
-        this.longPress = false;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        this.holdTimer = setTimeout(() => {
-            this.longPress = true;
-            this.setState({showLabels: true});
-        }, 300);
-    };
-
-    private endHold = () => {
-        clearTimeout(this.holdTimer);
-        this.setState({showLabels: false});
-    };
-
-    componentWillUnmount() { clearTimeout(this.holdTimer); }
-
-    arrowClicked() {
-        if (this.longPress) {
-            this.longPress = false;
-            return;
-        }
-        const extended = this.state.extended;
-        this.setState({extended: !extended});
-    }
+    /** Toggle horizontal labels without hiding any navigation actions. */
+    private toggleLabels = () => this.setState(state => ({showLabels: !state.showLabels}));
 
     navigateTo(page: string) {
         const path = appPath(page);
@@ -96,16 +67,16 @@ export class Navigator extends Component<Props, State> {
 
     getNavigator() {
         if (this.props.size === NavigatorSize.SMALL) {
+            // Point inward to reveal labels, and back towards the anchor to hide them.
+            const pointsRight = (this.props.position === 'left') !== this.state.showLabels;
             return (
-                <div class={`navigator navigator-small navigator-${this.state.extended ? 'extended' : 'collapsed'} navigator-${this.props.position}${this.state.showLabels ? ' navigator-show-labels' : ''}`}>
+                <div class={`navigator navigator-small navigator-${this.props.position}${this.state.showLabels ? ' navigator-show-labels' : ''}`}>
                     <div class="navigator-scroll">
                         <NavigatorSlot size={NavigatorButtonSize.SMALL} type={NavigatorSlotType.EXTRA} ref={this.extraRef} />
                         <NavigatorSlot size={NavigatorButtonSize.SMALL} type={NavigatorSlotType.MAIN} ref={this.mainRef} >
-                            <NavigatorButton toggle label={this.state.extended ? "Collapse navigation" : "Expand navigation"}
-                                expanded={this.state.extended} size={NavigatorButtonSize.SMALL}
-                                onPointerDown={this.startHold} onPointerUp={this.endHold} onPointerCancel={this.endHold}
-                                onLostPointerCapture={this.endHold} onClick={() => this.arrowClicked()}>
-                                {this.state.extended ? <MdOutlineKeyboardArrowDown /> : <MdOutlineKeyboardArrowUp />}
+                            <NavigatorButton toggle label={this.state.showLabels ? "Hide navigation labels" : "Show navigation labels"}
+                                expanded={this.state.showLabels} size={NavigatorButtonSize.SMALL} onClick={this.toggleLabels}>
+                                {pointsRight ? <MdOutlineKeyboardArrowRight /> : <MdOutlineKeyboardArrowLeft />}
                             </NavigatorButton>
                             <NavigatorButton size={NavigatorButtonSize.SMALL} label="Saved ruins" onClick={() => this.navigateTo('saved-ruins')}><MdCastle/></NavigatorButton>
                             <NavigatorButton size={NavigatorButtonSize.SMALL} label="Links" onClick={() => this.navigateTo('links')}><MdPublic/></NavigatorButton>
